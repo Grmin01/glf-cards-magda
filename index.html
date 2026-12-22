@@ -40,9 +40,7 @@
       opacity: 0;
       transition: opacity 1.1s ease-in-out;
     }
-    .hero-carousel img.active {
-      opacity: 1;
-    }
+    .hero-carousel img.active { opacity: 1; }
     .hero-overlay {
       position: absolute;
       inset: 0;
@@ -95,11 +93,7 @@
       border-top: 5px solid #292F7A;
       text-align: center;
     }
-    .home-logo {
-      height: 58px;
-      margin-bottom: 16px;
-      object-fit: contain;
-    }
+    .home-logo { height: 58px; margin-bottom: 16px; object-fit: contain; }
     .home-box h1 {
       font-size: 22px;
       color: #292F7A;
@@ -162,10 +156,7 @@
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
-    .repo-item-actions {
-      display: flex;
-      gap: 6px;
-    }
+    .repo-item-actions { display: flex; gap: 6px; }
     .btn-edit-sm {
       padding: 5px 10px;
       font-size: 11px;
@@ -345,39 +336,33 @@
       border: 1px solid #e2e8f0;
     }
     .qr-loading {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 220px;
-  height: 220px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 4px;
-  text-align: center;
-  padding: 16px;
-}
-.spinner {
-  width: 42px;
-  height: 42px;
-  border: 4px solid #e2e8f0;
-  border-top-color: #292F7A;
-  border-radius: 50%;
-  animation: spin 0.9s linear infinite;
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-.qr-loading span {
-  font-size: 12px;
-  font-weight: 700;
-  color: #292F7A;
-}
-.qr-loading small {
-  font-size: 11px;
-  color: #64748b;
-}
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 220px;
+      height: 220px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      text-align: center;
+      padding: 16px;
+    }
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid #e2e8f0;
+      border-top-color: #292F7A;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .qr-loading span { font-size: 12px; font-weight: 700; color: #292F7A; }
+    .qr-loading small { font-size: 11px; color: #64748b; }
+
     /* Sticky Static Preview Area */
     .preview-area {
       position: sticky;
@@ -646,14 +631,25 @@
 
       <hr class="divider">
 
-      <div class="section-title">3. Branded QR Code (Blur / 5s Idle)</div>
+      <div class="section-title">3. Branded QR Code (Generated After Save)</div>
       <div class="field">
         <label>QR Code URL</label>
         <input type="url" id="inQrUrl" value="https://grmin01.github.io/glf-cards-magda/">
       </div>
       <div class="qr-box">
-        <canvas id="qrCanvas" width="600" height="600"></canvas>
-        <div class="download-row">
+        <div id="qrPlaceholder" style="font-size:12px;color:#64748b;text-align:center;padding:24px 12px;">
+          Click <strong>"Save & Create / Overwrite on GitHub"</strong> to generate the QR Code after publishing.
+        </div>
+
+        <div id="qrLoading" class="qr-loading">
+          <div class="spinner"></div>
+          <span>Publishing on GitHub...</span>
+          <small id="qrCountdown">Generating QR Code in 60s</small>
+        </div>
+
+        <canvas id="qrCanvas" width="600" height="600" style="display:none;"></canvas>
+
+        <div class="download-row" id="qrDownloadRow" style="display:none;">
           <select id="qrFormat" class="format-select">
             <option value="png">PNG</option>
             <option value="jpg">JPG</option>
@@ -761,12 +757,12 @@
   }, 3800);
 
   let isEditMode = false;
-  let currentSha = null;
   let repoFolders = [];
   let photoDataUrl = "";
   let logoDataUrl = "glf-logo.png";
   let idleTimer = null;
   let hasPendingUpdate = false;
+  let qrCountdownTimer = null;
 
   const els = {
     firstName: document.getElementById("inFirstName"),
@@ -806,21 +802,28 @@
     el.className = "status-msg " + cls;
   }
 
+  function resetQRSection() {
+    clearInterval(qrCountdownTimer);
+    qrCountdownTimer = null;
+    document.getElementById("qrPlaceholder").style.display = "block";
+    document.getElementById("qrLoading").style.display = "none";
+    document.getElementById("qrCanvas").style.display = "none";
+    document.getElementById("qrDownloadRow").style.display = "none";
+  }
+
   function flushPendingUpdate() {
     clearTimeout(idleTimer);
     idleTimer = null;
     if (!hasPendingUpdate) return;
     hasPendingUpdate = false;
     updatePreview();
-    generateBrandedQR();
   }
-  function markFieldDirty(shouldUpdateQR = false) {
+  function markFieldDirty() {
     hasPendingUpdate = true;
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
       hasPendingUpdate = false;
       updatePreview();
-      if (shouldUpdateQR) generateBrandedQR();
       idleTimer = null;
     }, 5000);
   }
@@ -838,11 +841,11 @@
     const img = document.getElementById("prevLogo");
     img.src = "";
     img.style.display = "none";
-    generateBrandedQR();
   }
 
   function goHome() {
     clearTimeout(idleTimer);
+    clearInterval(qrCountdownTimer);
     document.getElementById("editorScreen").style.display = "none";
     document.getElementById("homeScreen").style.display = "flex";
     setStatus("", "", "statusMsg");
@@ -850,15 +853,14 @@
   function openEditor() {
     hasPendingUpdate = false;
     clearTimeout(idleTimer);
+    resetQRSection();
     document.getElementById("homeScreen").style.display = "none";
     document.getElementById("editorScreen").style.display = "block";
     updatePreview();
-    generateBrandedQR();
   }
 
   function startNewCard() {
     isEditMode = false;
-    currentSha = null;
     els.firstName.value = "";
     els.lastName.value = "";
     els.title.value = "";
@@ -874,7 +876,6 @@
     els.slug.disabled = false;
     els.qrUrl.value = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/`;
 
-    // Starts with blank photo area
     photoDataUrl = "";
     document.getElementById("inPhoto").value = "";
     const pImg = document.getElementById("prevPhoto");
@@ -898,7 +899,7 @@
     setStatus("", "", "homeStatus");
 
     try {
-      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/`);
+      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error("Could not read repository contents.");
       const data = await res.json();
       repoFolders = data
@@ -947,7 +948,7 @@
     };
 
     try {
-      const dirRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${folder}`, { headers });
+      const dirRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${folder}?t=${Date.now()}`, { headers, cache: "no-store" });
       if (!dirRes.ok) throw new Error(`Could not read folder /${folder}/`);
       const items = await dirRes.json();
       const files = Array.isArray(items) ? items : [items];
@@ -988,10 +989,9 @@
   async function loadExistingCard(folder) {
     setStatus(`Loading "${folder}"...`, "status-info", "homeStatus");
     try {
-      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${folder}/index.html`);
+      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${folder}/index.html?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`No index.html found inside /${folder}/`);
       const fileData = await res.json();
-      currentSha = fileData.sha;
       const htmlText = base64ToUtf8(fileData.content);
 
       const parser = new DOMParser();
@@ -1065,8 +1065,6 @@
     document.getElementById("wavePath").setAttribute("fill", c);
   }
 
-  const qrAffectingFields = new Set([els.firstName, els.lastName, els.color, els.colorHex, els.slug, els.qrUrl]);
-
   Object.values(els).forEach(input => {
     input.addEventListener("input", () => {
       if (input === els.color) els.colorHex.value = els.color.value.toUpperCase();
@@ -1077,7 +1075,7 @@
         const slug = sanitizeSlug(els.slug.value);
         els.qrUrl.value = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/${slug ? slug + "/" : ""}`;
       }
-      markFieldDirty(qrAffectingFields.has(input));
+      markFieldDirty();
     });
     input.addEventListener("blur", () => flushPendingUpdate());
     input.addEventListener("change", () => flushPendingUpdate());
@@ -1101,7 +1099,6 @@
     logoDataUrl = url;
     const lImg = document.getElementById("prevLogo");
     lImg.src = url; lImg.style.display = "block";
-    generateBrandedQR();
   });
 
   function buildVCard() {
@@ -1244,13 +1241,12 @@ setInterval(() => {
     };
 
     try {
-      let sha = currentSha;
-      if (!sha) {
-        const getRes = await fetch(apiUrl, { headers });
-        if (getRes.ok) {
-          const getData = await getRes.json();
-          sha = getData.sha;
-        }
+      // Always fetch the latest SHA (no-store prevents 409 SHA conflict)
+      let sha = null;
+      const getRes = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: "no-store" });
+      if (getRes.ok) {
+        const getData = await getRes.json();
+        sha = getData.sha;
       }
 
       const body = {
@@ -1272,8 +1268,6 @@ setInterval(() => {
         throw new Error(errData.message || "Failed to save on GitHub.");
       }
 
-      const putData = await putRes.json();
-      currentSha = putData.content?.sha || sha;
       isEditMode = true;
       els.slug.disabled = true;
       document.getElementById("modeBadge").textContent = `Mode: Editing /${slug}/`;
@@ -1281,13 +1275,40 @@ setInterval(() => {
 
       const liveUrl = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/${slug}/`;
       els.qrUrl.value = liveUrl;
-      generateBrandedQR();
-      setStatus(`Saved! Live link (updates in ~1 min): ${liveUrl}`, "status-ok");
+      startQRCountdown(60);
+      setStatus(`Saved! Waiting ~1 min for GitHub Pages to update: ${liveUrl}`, "status-info");
     } catch (err) {
       setStatus("Error: " + err.message, "status-err");
     } finally {
       btn.disabled = false;
     }
+  }
+
+  function startQRCountdown(seconds = 60) {
+    clearInterval(qrCountdownTimer);
+    document.getElementById("qrPlaceholder").style.display = "none";
+    document.getElementById("qrCanvas").style.display = "none";
+    document.getElementById("qrDownloadRow").style.display = "none";
+    document.getElementById("qrLoading").style.display = "flex";
+
+    let remaining = seconds;
+    const label = document.getElementById("qrCountdown");
+    label.textContent = `Generating QR Code in ${remaining}s`;
+
+    qrCountdownTimer = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearInterval(qrCountdownTimer);
+        qrCountdownTimer = null;
+        document.getElementById("qrLoading").style.display = "none";
+        document.getElementById("qrCanvas").style.display = "block";
+        document.getElementById("qrDownloadRow").style.display = "grid";
+        generateBrandedQR();
+        setStatus("QR Code ready! Your updated card should now be live.", "status-ok");
+      } else {
+        label.textContent = `Generating QR Code in ${remaining}s`;
+      }
+    }, 1000);
   }
 
   function generateBrandedQR() {
@@ -1336,7 +1357,7 @@ setInterval(() => {
       };
       logo.onerror = drawText;
       logo.src = logoDataUrl;
-    }, 80);
+    }, 200);
   }
 
   function downloadQR() {
