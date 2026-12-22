@@ -13,6 +13,86 @@
       color: #1f2937;
       min-height: 100vh;
     }
+
+    /* Start / Home Modal */
+    .home-screen {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+    .home-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .home-box h1 {
+      font-size: 24px;
+      color: #292F7A;
+      margin-bottom: 8px;
+    }
+    .home-box p {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+    .home-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 520px) {
+      .home-actions { grid-template-columns: 1fr; }
+    }
+    .repo-list-wrap {
+      display: none;
+      text-align: left;
+      margin-top: 16px;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 16px;
+    }
+    .repo-search {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .repo-search:focus { border-color: #292F7A; }
+    .repo-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .repo-item {
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #292F7A;
+      transition: background 0.15s;
+    }
+    .repo-item:hover { background: #eef2ff; border-color: #292F7A; }
+    .repo-item span.sub { font-size: 11px; color: #6b7280; font-weight: 400; }
+
+    /* Editor Layout */
+    .editor-screen { display: none; }
     .layout {
       display: grid;
       grid-template-columns: 400px 1fr;
@@ -21,8 +101,6 @@
     @media (max-width: 920px) {
       .layout { grid-template-columns: 1fr; }
     }
-
-    /* Sidebar Editor */
     .sidebar {
       background: #ffffff;
       border-right: 1px solid #e5e7eb;
@@ -32,15 +110,28 @@
       flex-direction: column;
       gap: 12px;
     }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
     .sidebar h2 { font-size: 18px; color: #292F7A; }
-    .sidebar p.subtitle { font-size: 12px; color: #6b7280; }
+    .mode-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #eef2ff;
+      color: #292F7A;
+    }
     .section-title {
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: #292F7A;
-      margin-top: 6px;
+      margin-top: 4px;
     }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 12px; font-weight: 600; color: #374151; }
@@ -55,6 +146,7 @@
       outline: none;
     }
     .field input:focus { border-color: #292F7A; }
+    .field input:disabled { background: #f3f4f6; color: #6b7280; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .file-row {
       display: flex;
@@ -84,37 +176,18 @@
     .btn-primary { background: #292F7A; color: #fff; }
     .btn-success { background: #15803d; color: #fff; }
     .btn-secondary { background: #e5e7eb; color: #1f2937; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 4px 8px; width: auto; font-size: 11px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; }
     .btn-group { display: flex; flex-direction: column; gap: 8px; }
     .status-msg {
       font-size: 12px;
       padding: 8px 10px;
       border-radius: 8px;
       display: none;
+      word-break: break-word;
     }
     .status-info { display: block; background: #dbeafe; color: #1e40af; }
     .status-ok { display: block; background: #dcfce7; color: #166534; }
     .status-err { display: block; background: #fee2e2; color: #991b1b; }
-
-    /* Saved Profiles List */
-    .saved-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 150px;
-      overflow-y: auto;
-    }
-    .saved-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 8px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 7px;
-      font-size: 12px;
-    }
-    .saved-item span { cursor: pointer; font-weight: 600; color: #292F7A; flex: 1; }
 
     /* QR Box */
     .qr-box {
@@ -233,172 +306,188 @@
 </head>
 <body>
 
-<div class="layout">
-  <!-- LEFT SIDEBAR -->
-  <aside class="sidebar">
-    <div>
-      <h2>GLF Card Studio</h2>
-      <p class="subtitle">Edit, save, publish to GitHub & generate QR Code.</p>
+<!-- 1. HOME / START SCREEN -->
+<section class="home-screen" id="homeScreen">
+  <div class="home-box">
+    <h1>GLF Digital Card Studio</h1>
+    <p>Choose whether you want to create a new vCard or edit an existing one from the GitHub repository.</p>
+
+    <div class="home-actions">
+      <button class="btn btn-primary" onclick="startNewCard()">Create New vCard</button>
+      <button class="btn btn-secondary" onclick="showExistingList()">Edit Existing vCard</button>
     </div>
 
-    <div class="section-title">1. Card Details</div>
-    <div class="file-row">
-      <div class="field">
-        <label>Profile Photo</label>
-        <input type="file" id="inPhoto" accept="image/*">
+    <div class="repo-list-wrap" id="repoListWrap">
+      <input type="text" class="repo-search" id="repoSearch" placeholder="Search existing vCards..." oninput="filterRepoList()">
+      <div class="repo-list" id="repoList">
+        <div style="font-size:12px; color:#6b7280; text-align:center;">Loading repository folders...</div>
       </div>
-      <div class="field">
-        <label>Company Logo</label>
-        <input type="file" id="inLogo" accept="image/*">
-      </div>
+      <div id="homeStatus" class="status-msg" style="margin-top:10px;"></div>
     </div>
+  </div>
+</section>
 
-    <div class="field">
-      <label>Full Name</label>
-      <input type="text" id="inName" value="Magda Gluza">
-    </div>
-    <div class="field">
-      <label>Job Title</label>
-      <input type="text" id="inTitle" value="Head of Sales & Estimating">
-    </div>
-    <div class="field">
-      <label>Company</label>
-      <input type="text" id="inCompany" value="Gunn Lennon Fabrications Ltd.">
-    </div>
-    <div class="row-2">
-      <div class="field">
-        <label>Mobile Phone</label>
-        <input type="text" id="inMobile" value="+353 85 811 6915">
+<!-- 2. EDITOR SCREEN -->
+<section class="editor-screen" id="editorScreen">
+  <div class="layout">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="top-bar">
+        <h2>GLF Card Studio</h2>
+        <button class="btn btn-secondary btn-sm" onclick="goHome()">← Back</button>
       </div>
-      <div class="field">
-        <label>Office Phone</label>
-        <input type="text" id="inOffice" value="+353 1 968 5228">
+      <div>
+        <span class="mode-badge" id="modeBadge">New vCard</span>
       </div>
-    </div>
-    <div class="field">
-      <label>Work Email</label>
-      <input type="email" id="inEmail" value="magdagluza@glf.ie">
-    </div>
-    <div class="field">
-      <label>Website URL</label>
-      <input type="url" id="inWebsite" value="https://glffacades.com/">
-    </div>
-    <div class="field">
-      <label>LinkedIn URL</label>
-      <input type="url" id="inLinkedin" value="https://www.linkedin.com/in/magda-gluza-a81a8199">
-    </div>
-    <div class="field">
-      <label>Brand Color</label>
-      <div class="color-row">
-        <input type="color" id="inColor" value="#292F7A">
-        <input type="text" id="inColorHex" value="#292F7A" style="width: 110px;">
-      </div>
-    </div>
 
-    <hr class="divider">
+      <div class="section-title">1. Card Details</div>
+      <div class="file-row">
+        <div class="field">
+          <label>Profile Photo</label>
+          <input type="file" id="inPhoto" accept="image/*">
+        </div>
+        <div class="field">
+          <label>Company Logo</label>
+          <input type="file" id="inLogo" accept="image/*">
+        </div>
+      </div>
 
-    <div class="section-title">2. Saved Templates (Local & Backup)</div>
-    <div class="saved-list" id="savedList"></div>
-    <div class="btn-group">
-      <button class="btn btn-secondary" onclick="saveProfile()">Save Current Card</button>
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="inName" placeholder="e.g. John Doe">
+      </div>
+      <div class="field">
+        <label>Job Title</label>
+        <input type="text" id="inTitle" placeholder="e.g. Director">
+      </div>
+      <div class="field">
+        <label>Company</label>
+        <input type="text" id="inCompany" value="Gunn Lennon Fabrications Ltd.">
+      </div>
       <div class="row-2">
-        <button class="btn btn-secondary" onclick="exportBackup()">Export Backup (.json)</button>
-        <button class="btn btn-secondary" onclick="document.getElementById('inBackup').click()">Import Backup</button>
-        <input type="file" id="inBackup" accept=".json" style="display:none">
+        <div class="field">
+          <label>Mobile Phone</label>
+          <input type="text" id="inMobile" placeholder="+353 ...">
+        </div>
+        <div class="field">
+          <label>Office Phone</label>
+          <input type="text" id="inOffice" value="+353 1 968 5228">
+        </div>
       </div>
-    </div>
-
-    <hr class="divider">
-
-    <div class="section-title">3. Publish Automatically to GitHub</div>
-    <div class="field">
-      <label>Folder Name (e.g., magda, alex)</label>
-      <input type="text" id="inSlug" value="magda">
-    </div>
-    <div class="field">
-      <label>GitHub Token (saved only in your browser)</label>
-      <input type="password" id="inToken" placeholder="github_pat_...">
-    </div>
-    <div class="btn-group">
-      <button class="btn btn-success" id="btnPublish" onclick="publishToGitHub()">Update Live Card on GitHub</button>
-      <div id="statusMsg" class="status-msg"></div>
-      <div class="row-2">
-        <button class="btn btn-secondary" onclick="downloadHTML()">Download HTML</button>
-        <button class="btn btn-secondary" onclick="downloadVCard()">Download .vcf</button>
+      <div class="field">
+        <label>Work Email</label>
+        <input type="email" id="inEmail" placeholder="name@glf.ie">
       </div>
-    </div>
-
-    <hr class="divider">
-
-    <div class="section-title">4. Branded QR Code</div>
-    <div class="field">
-      <label>QR Code URL</label>
-      <input type="url" id="inQrUrl" value="https://grmin01.github.io/glf-cards/magda/">
-    </div>
-    <div class="qr-box">
-      <canvas id="qrCanvas" width="600" height="600"></canvas>
-      <div class="row-2" style="width:100%">
-        <button class="btn btn-primary" onclick="generateBrandedQR()">Refresh QR</button>
-        <button class="btn btn-secondary" onclick="downloadQR()">Download PNG</button>
+      <div class="field">
+        <label>Website URL</label>
+        <input type="url" id="inWebsite" value="https://glffacades.com/">
       </div>
-    </div>
-  </aside>
-
-  <!-- RIGHT PREVIEW -->
-  <main class="preview-area">
-    <span class="preview-label">Live Preview</span>
-    <div class="card" id="cardRoot">
-      <div class="header">
-        <img class="photo" id="prevPhoto" src="magda.jpg" alt="Profile Photo">
-        <svg class="wave" viewBox="0 0 500 120" preserveAspectRatio="none">
-          <path id="wavePath" d="M0,18 C110,115 215,92 310,42 C385,4 445,-2 500,12 L500,120 L0,120 Z" fill="#292F7A"/>
-          <path d="M0,40 C110,130 215,108 310,58 C385,20 445,14 500,26 L500,120 L0,120 Z" fill="#ffffff"/>
-        </svg>
+      <div class="field">
+        <label>LinkedIn URL</label>
+        <input type="url" id="inLinkedin" placeholder="https://www.linkedin.com/in/...">
+      </div>
+      <div class="field">
+        <label>Brand Color</label>
+        <div class="color-row">
+          <input type="color" id="inColor" value="#292F7A">
+          <input type="text" id="inColorHex" value="#292F7A" style="width: 110px;">
+        </div>
       </div>
 
-      <div class="logo-wrap">
-        <img id="prevLogo" src="glf-logo.png" alt="Company Logo">
+      <hr class="divider">
+
+      <div class="section-title">2. Save & Publish to GitHub</div>
+      <div class="field">
+        <label>Folder Name (URL slug)</label>
+        <input type="text" id="inSlug" placeholder="e.g. john-doe">
+      </div>
+      <div class="field">
+        <label>GitHub Token (saved only in your browser)</label>
+        <input type="password" id="inToken" placeholder="github_pat_...">
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-success" id="btnPublish" onclick="publishToGitHub()">Save & Create on GitHub</button>
+        <div id="statusMsg" class="status-msg"></div>
+        <div class="row-2">
+          <button class="btn btn-secondary" onclick="downloadHTML()">Download HTML</button>
+          <button class="btn btn-secondary" onclick="downloadVCard()">Download .vcf</button>
+        </div>
       </div>
 
-      <div class="info">
-        <h1 id="prevName">Magda Gluza</h1>
-        <div class="title" id="prevTitle">Head of Sales & Estimating</div>
-        <div class="company" id="prevCompany">Gunn Lennon Fabrications Ltd.</div>
-      </div>
+      <hr class="divider">
 
-      <div class="links">
-        <a class="link-item" id="prevMobileLink" href="tel:+353858116915">
-          <div class="icon"><svg viewBox="0 0 24 24"><path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3zm1 17H7V4h10v14zm-5 3.5c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/></svg></div>
-          <div class="link-text"><span class="main" id="prevMobile">+353 85 811 6915</span><span class="sub">mobile</span></div>
-        </a>
-        <a class="link-item" id="prevOfficeLink" href="tel:+35319685228">
-          <div class="icon"><svg viewBox="0 0 24 24"><path d="M21 8.5c-1.5-1.9-5-3-9-3s-7.5 1.1-9 3c-.6.8-.5 1.9.1 2.6.5.6 1.3.9 2.1.7l2.1-.5c.7-.2 1.2-.8 1.2-1.6V8.9c1.1-.3 2.3-.4 3.5-.4s2.4.1 3.5.4v.8c0 .7.5 1.4 1.2 1.6l2.1.5c.8.2 1.6-.1 2.1-.7.6-.7.7-1.8.1-2.6zM7.5 11.8L5.2 17c-.4.9.2 2 1.2 2h.6v1h2v-1h6v1h2v-1h.6c1 0 1.6-1.1 1.2-2l-2.3-5.2c-.3-.6-.9-.8-1.5-.8H9c-.6 0-1.2.2-1.5.8zm4.5.9c1.7 0 3 1.3 3 3s-1.3 3-3 3-3-1.3-3-3 1.3-3 3-3zm0 1.2a.5.5 0 100 1 .5.5 0 000-1zm-1.4.8a.5.5 0 100 1 .5.5 0 000-1zm2.8 0a.5.5 0 100 1 .5.5 0 000-1zm-1.8 1.6a.5.5 0 100 1 .5.5 0 000-1zm.8 0a.5.5 0 100 1 .5.5 0 000-1z"/></svg></div>
-          <div class="link-text"><span class="main" id="prevOffice">+353 1 968 5228</span><span class="sub">office</span></div>
-        </a>
-        <a class="link-item" id="prevEmailLink" href="mailto:magdagluza@glf.ie">
-          <div class="icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
-          <div class="link-text"><span class="main" id="prevEmail">magdagluza@glf.ie</span><span class="sub">work</span></div>
-        </a>
-        <a class="link-item" id="prevWebsiteLink" href="https://glffacades.com/" target="_blank">
-          <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div>
-          <div class="link-text"><span class="main" id="prevWebsite">glffacades.com</span></div>
-        </a>
-        <a class="link-item" id="prevLinkedinLink" href="https://www.linkedin.com/in/magda-gluza-a81a8199" target="_blank">
-          <div class="icon"><svg viewBox="0 0 24 24"><path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z"/></svg></div>
-          <div class="link-text"><span class="main" id="prevLinkedin">magda-gluza-a81a8199</span></div>
-        </a>
+      <div class="section-title">3. Branded QR Code</div>
+      <div class="field">
+        <label>QR Code URL</label>
+        <input type="url" id="inQrUrl" value="https://grmin01.github.io/glf-cards-magda/">
       </div>
-      <button class="save-btn" onclick="downloadVCard()">Save Contact</button>
-    </div>
-  </main>
-</div>
+      <div class="qr-box">
+        <canvas id="qrCanvas" width="600" height="600"></canvas>
+        <div class="row-2" style="width:100%">
+          <button class="btn btn-primary" onclick="generateBrandedQR()">Refresh QR</button>
+          <button class="btn btn-secondary" onclick="downloadQR()">Download PNG</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT PREVIEW -->
+    <main class="preview-area">
+      <span class="preview-label">Live Preview</span>
+      <div class="card" id="cardRoot">
+        <div class="header">
+          <img class="photo" id="prevPhoto" src="magda.jpg" alt="Profile Photo">
+          <svg class="wave" viewBox="0 0 500 120" preserveAspectRatio="none">
+            <path id="wavePath" d="M0,18 C110,115 215,92 310,42 C385,4 445,-2 500,12 L500,120 L0,120 Z" fill="#292F7A"/>
+            <path d="M0,40 C110,130 215,108 310,58 C385,20 445,14 500,26 L500,120 L0,120 Z" fill="#ffffff"/>
+          </svg>
+        </div>
+
+        <div class="logo-wrap">
+          <img id="prevLogo" src="glf-logo.png" alt="Company Logo">
+        </div>
+
+        <div class="info">
+          <h1 id="prevName">Full Name</h1>
+          <div class="title" id="prevTitle">Job Title</div>
+          <div class="company" id="prevCompany">Gunn Lennon Fabrications Ltd.</div>
+        </div>
+
+        <div class="links">
+          <a class="link-item" id="prevMobileLink" href="#">
+            <div class="icon"><svg viewBox="0 0 24 24"><path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3zm1 17H7V4h10v14zm-5 3.5c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/></svg></div>
+            <div class="link-text"><span class="main" id="prevMobile">+353 ...</span><span class="sub">mobile</span></div>
+          </a>
+          <a class="link-item" id="prevOfficeLink" href="#">
+            <div class="icon"><svg viewBox="0 0 24 24"><path d="M21 8.5c-1.5-1.9-5-3-9-3s-7.5 1.1-9 3c-.6.8-.5 1.9.1 2.6.5.6 1.3.9 2.1.7l2.1-.5c.7-.2 1.2-.8 1.2-1.6V8.9c1.1-.3 2.3-.4 3.5-.4s2.4.1 3.5.4v.8c0 .7.5 1.4 1.2 1.6l2.1.5c.8.2 1.6-.1 2.1-.7.6-.7.7-1.8.1-2.6zM7.5 11.8L5.2 17c-.4.9.2 2 1.2 2h.6v1h2v-1h6v1h2v-1h.6c1 0 1.6-1.1 1.2-2l-2.3-5.2c-.3-.6-.9-.8-1.5-.8H9c-.6 0-1.2.2-1.5.8zm4.5.9c1.7 0 3 1.3 3 3s-1.3 3-3 3-3-1.3-3-3 1.3-3 3-3zm0 1.2a.5.5 0 100 1 .5.5 0 000-1zm-1.4.8a.5.5 0 100 1 .5.5 0 000-1zm2.8 0a.5.5 0 100 1 .5.5 0 000-1zm-1.8 1.6a.5.5 0 100 1 .5.5 0 000-1zm.8 0a.5.5 0 100 1 .5.5 0 000-1z"/></svg></div>
+            <div class="link-text"><span class="main" id="prevOffice">+353 1 968 5228</span><span class="sub">office</span></div>
+          </a>
+          <a class="link-item" id="prevEmailLink" href="#">
+            <div class="icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
+            <div class="link-text"><span class="main" id="prevEmail">name@glf.ie</span><span class="sub">work</span></div>
+          </a>
+          <a class="link-item" id="prevWebsiteLink" href="https://glffacades.com/" target="_blank">
+            <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div>
+            <div class="link-text"><span class="main" id="prevWebsite">glffacades.com</span></div>
+          </a>
+          <a class="link-item" id="prevLinkedinLink" href="#" target="_blank">
+            <div class="icon"><svg viewBox="0 0 24 24"><path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z"/></svg></div>
+            <div class="link-text"><span class="main" id="prevLinkedin">linkedin-profile</span></div>
+          </a>
+        </div>
+        <button class="save-btn" onclick="downloadVCard()">Save Contact</button>
+      </div>
+    </main>
+  </div>
+</section>
 
 <script>
   const GH_OWNER = "Grmin01";
-  const GH_REPO = "glf-cards";
-  const STORAGE_KEY = "glf_saved_cards_v1";
+  const GH_REPO = "glf-cards-magda";
   const TOKEN_KEY = "glf_gh_token";
 
+  let isEditMode = false;
+  let currentSha = null;
+  let repoFolders = [];
   let photoDataUrl = "magda.jpg";
   let logoDataUrl = "glf-logo.png";
 
@@ -418,34 +507,171 @@
     qrUrl: document.getElementById("inQrUrl")
   };
 
-  // Load saved token
   els.token.value = localStorage.getItem(TOKEN_KEY) || "";
   els.token.addEventListener("input", () => localStorage.setItem(TOKEN_KEY, els.token.value.trim()));
 
-  function cleanPhone(p) { return p.replace(/[^+\d]/g, ""); }
-  function shortUrl(u) { return u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""); }
+  function cleanPhone(p) { return (p || "").replace(/[^+\d]/g, ""); }
+  function shortUrl(u) { return (u || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""); }
   function shortLinkedin(u) {
-    const m = u.match(/linkedin\.com\/in\/([^\/?#]+)/i);
+    const m = (u || "").match(/linkedin\.com\/in\/([^\/?#]+)/i);
     return m ? m[1] : shortUrl(u);
   }
   function sanitizeSlug(s) {
-    return s.toLowerCase().trim().replace(/[^a-z0-9-_]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+    return (s || "").toLowerCase().trim().replace(/[^a-z0-9-_]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  }
+  function setStatus(text, cls, elId = "statusMsg") {
+    const el = document.getElementById(elId);
+    el.textContent = text;
+    el.className = "status-msg " + cls;
   }
 
+  // Navigation
+  function goHome() {
+    document.getElementById("editorScreen").style.display = "none";
+    document.getElementById("homeScreen").style.display = "flex";
+    setStatus("", "", "statusMsg");
+  }
+  function openEditor() {
+    document.getElementById("homeScreen").style.display = "none";
+    document.getElementById("editorScreen").style.display = "block";
+    updatePreview();
+    generateBrandedQR();
+  }
+
+  function startNewCard() {
+    isEditMode = false;
+    currentSha = null;
+    els.name.value = "";
+    els.title.value = "";
+    els.company.value = "Gunn Lennon Fabrications Ltd.";
+    els.mobile.value = "";
+    els.office.value = "+353 1 968 5228";
+    els.email.value = "";
+    els.website.value = "https://glffacades.com/";
+    els.linkedin.value = "";
+    els.color.value = "#292F7A";
+    els.colorHex.value = "#292F7A";
+    els.slug.value = "";
+    els.slug.disabled = false;
+    els.qrUrl.value = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/`;
+    photoDataUrl = "magda.jpg";
+    logoDataUrl = "glf-logo.png";
+    document.getElementById("prevPhoto").src = photoDataUrl;
+    document.getElementById("prevLogo").src = logoDataUrl;
+    document.getElementById("modeBadge").textContent = "Mode: Create New vCard";
+    document.getElementById("btnPublish").textContent = "Save & Create on GitHub";
+    openEditor();
+  }
+
+  async function showExistingList() {
+    document.getElementById("repoListWrap").style.display = "block";
+    const listEl = document.getElementById("repoList");
+    listEl.innerHTML = `<div style="font-size:12px;color:#6b7280;text-align:center;">Loading folders from GitHub...</div>`;
+    setStatus("", "", "homeStatus");
+
+    try {
+      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/`);
+      if (!res.ok) throw new Error("Could not read repository contents.");
+      const data = await res.json();
+      repoFolders = data.filter(item => item.type === "dir").map(item => item.name);
+      filterRepoList();
+    } catch (err) {
+      listEl.innerHTML = "";
+      setStatus("Error loading list: " + err.message, "status-err", "homeStatus");
+    }
+  }
+
+  function filterRepoList() {
+    const q = (document.getElementById("repoSearch").value || "").toLowerCase().trim();
+    const listEl = document.getElementById("repoList");
+    const filtered = repoFolders.filter(name => name.toLowerCase().includes(q));
+    if (!filtered.length) {
+      listEl.innerHTML = `<div style="font-size:12px;color:#6b7280;text-align:center;">No existing vCards found.</div>`;
+      return;
+    }
+    listEl.innerHTML = filtered.map(folder => `
+      <div class="repo-item" onclick="loadExistingCard('${folder}')">
+        <span>${folder}</span>
+        <span class="sub">Edit →</span>
+      </div>
+    `).join("");
+  }
+
+  function base64ToUtf8(b64) {
+    const binStr = atob(b64.replace(/\s/g, ""));
+    const bytes = Uint8Array.from(binStr, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+  function utf8ToBase64(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+
+  async function loadExistingCard(folder) {
+    setStatus(`Loading "${folder}"...`, "status-info", "homeStatus");
+    try {
+      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${folder}/index.html`);
+      if (!res.ok) throw new Error(`No index.html found inside /${folder}/`);
+      const fileData = await res.json();
+      currentSha = fileData.sha;
+      const htmlText = base64ToUtf8(fileData.content);
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlText, "text/html");
+
+      els.name.value = doc.querySelector(".info h1")?.textContent.trim() || "";
+      els.title.value = doc.querySelector(".info .title")?.textContent.trim() || "";
+      els.company.value = doc.querySelector(".info .company")?.textContent.trim() || "";
+
+      const linkItems = doc.querySelectorAll(".links .link-item");
+      linkItems.forEach(item => {
+        const sub = item.querySelector(".sub")?.textContent.trim().toLowerCase() || "";
+        const mainText = item.querySelector(".main")?.textContent.trim() || "";
+        const href = item.getAttribute("href") || "";
+        if (sub === "mobile") els.mobile.value = mainText;
+        else if (sub === "office") els.office.value = mainText;
+        else if (sub === "work") els.email.value = mainText;
+        else if (href.includes("linkedin.com")) els.linkedin.value = href;
+        else if (href.startsWith("http")) els.website.value = href;
+      });
+
+      const wavePath = doc.querySelector(".wave path");
+      const loadedColor = wavePath?.getAttribute("fill") || "#292F7A";
+      els.color.value = /^#[0-9A-Fa-f]{6}$/.test(loadedColor) ? loadedColor : "#292F7A";
+      els.colorHex.value = els.color.value.toUpperCase();
+
+      const photoSrc = doc.querySelector("img.photo")?.getAttribute("src");
+      const logoSrc = doc.querySelector(".logo-wrap img")?.getAttribute("src");
+      if (photoSrc) { photoDataUrl = photoSrc; document.getElementById("prevPhoto").src = photoSrc; }
+      if (logoSrc) { logoDataUrl = logoSrc; document.getElementById("prevLogo").src = logoSrc; }
+
+      isEditMode = true;
+      els.slug.value = folder;
+      els.slug.disabled = true; // Locks folder name so it overwrites the existing card
+      els.qrUrl.value = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/${folder}/`;
+      document.getElementById("modeBadge").textContent = `Mode: Editing /${folder}/`;
+      document.getElementById("btnPublish").textContent = "Save & Overwrite on GitHub";
+      setStatus("", "", "homeStatus");
+      openEditor();
+    } catch (err) {
+      setStatus("Error: " + err.message, "status-err", "homeStatus");
+    }
+  }
+
+  // Preview sync
   function updatePreview() {
-    document.getElementById("prevName").textContent = els.name.value;
-    document.getElementById("prevTitle").textContent = els.title.value;
-    document.getElementById("prevCompany").textContent = els.company.value;
-    document.getElementById("prevMobile").textContent = els.mobile.value;
+    document.getElementById("prevName").textContent = els.name.value || "Full Name";
+    document.getElementById("prevTitle").textContent = els.title.value || "Job Title";
+    document.getElementById("prevCompany").textContent = els.company.value || "Company";
+    document.getElementById("prevMobile").textContent = els.mobile.value || "+353 ...";
     document.getElementById("prevMobileLink").href = "tel:" + cleanPhone(els.mobile.value);
-    document.getElementById("prevOffice").textContent = els.office.value;
+    document.getElementById("prevOffice").textContent = els.office.value || "+353 ...";
     document.getElementById("prevOfficeLink").href = "tel:" + cleanPhone(els.office.value);
-    document.getElementById("prevEmail").textContent = els.email.value;
+    document.getElementById("prevEmail").textContent = els.email.value || "name@glf.ie";
     document.getElementById("prevEmailLink").href = "mailto:" + els.email.value;
-    document.getElementById("prevWebsite").textContent = shortUrl(els.website.value);
-    document.getElementById("prevWebsiteLink").href = els.website.value;
-    document.getElementById("prevLinkedin").textContent = shortLinkedin(els.linkedin.value);
-    document.getElementById("prevLinkedinLink").href = els.linkedin.value;
+    document.getElementById("prevWebsite").textContent = shortUrl(els.website.value) || "glffacades.com";
+    document.getElementById("prevWebsiteLink").href = els.website.value || "#";
+    document.getElementById("prevLinkedin").textContent = shortLinkedin(els.linkedin.value) || "linkedin-profile";
+    document.getElementById("prevLinkedinLink").href = els.linkedin.value || "#";
 
     const c = els.color.value;
     document.getElementById("cardRoot").style.setProperty("--brand-color", c);
@@ -457,7 +683,7 @@
     if (input === els.colorHex && /^#[0-9A-Fa-f]{6}$/.test(els.colorHex.value)) {
       els.color.value = els.colorHex.value;
     }
-    if (input === els.slug) {
+    if (input === els.slug && !isEditMode) {
       const slug = sanitizeSlug(els.slug.value);
       els.qrUrl.value = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/${slug ? slug + "/" : ""}`;
     }
@@ -476,7 +702,7 @@
   handleFile("inPhoto", (url) => { photoDataUrl = url; document.getElementById("prevPhoto").src = url; });
   handleFile("inLogo", (url) => { logoDataUrl = url; document.getElementById("prevLogo").src = url; generateBrandedQR(); });
 
-  // Build HTML & vCard
+  // Build vCard & HTML
   function buildVCard() {
     const parts = els.name.value.trim().split(/\s+/);
     const first = parts[0] || "";
@@ -572,127 +798,22 @@ function saveVCard() {
     a.download = "index.html";
     a.click();
   }
-
   function downloadVCard() {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([buildVCard()], { type: "text/vcard;charset=utf-8" }));
-    a.download = els.name.value.replace(/\s+/g, "_") + ".vcf";
+    a.download = (els.name.value || "contact").replace(/\s+/g, "_") + ".vcf";
     a.click();
-  }
-
-  // Saved profiles (localStorage + JSON Backup)
-  function getSavedProfiles() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-    catch { return []; }
-  }
-  function renderSavedList() {
-    const list = document.getElementById("savedList");
-    const profiles = getSavedProfiles();
-    if (!profiles.length) {
-      list.innerHTML = `<div style="font-size:12px;color:#6b7280;">No saved templates yet.</div>`;
-      return;
-    }
-    list.innerHTML = profiles.map((p, idx) => `
-      <div class="saved-item">
-        <span onclick="loadProfile(${idx})">${p.name}</span>
-        <button class="btn btn-danger" onclick="deleteProfile(${idx})">Delete</button>
-      </div>
-    `).join("");
-  }
-  function saveProfile() {
-    const profiles = getSavedProfiles();
-    const data = {
-      name: els.name.value,
-      title: els.title.value,
-      company: els.company.value,
-      mobile: els.mobile.value,
-      office: els.office.value,
-      email: els.email.value,
-      website: els.website.value,
-      linkedin: els.linkedin.value,
-      color: els.color.value,
-      slug: sanitizeSlug(els.slug.value),
-      qrUrl: els.qrUrl.value,
-      photoDataUrl,
-      logoDataUrl
-    };
-    const existingIdx = profiles.findIndex(p => p.name === data.name);
-    if (existingIdx >= 0) profiles[existingIdx] = data;
-    else profiles.push(data);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
-    renderSavedList();
-    setStatus("Template saved in your browser!", "status-ok");
-  }
-  function loadProfile(idx) {
-    const p = getSavedProfiles()[idx];
-    if (!p) return;
-    els.name.value = p.name || "";
-    els.title.value = p.title || "";
-    els.company.value = p.company || "";
-    els.mobile.value = p.mobile || "";
-    els.office.value = p.office || "";
-    els.email.value = p.email || "";
-    els.website.value = p.website || "";
-    els.linkedin.value = p.linkedin || "";
-    els.color.value = p.color || "#292F7A";
-    els.colorHex.value = els.color.value.toUpperCase();
-    els.slug.value = p.slug || "";
-    els.qrUrl.value = p.qrUrl || "";
-    if (p.photoDataUrl) { photoDataUrl = p.photoDataUrl; document.getElementById("prevPhoto").src = p.photoDataUrl; }
-    if (p.logoDataUrl) { logoDataUrl = p.logoDataUrl; document.getElementById("prevLogo").src = p.logoDataUrl; }
-    updatePreview();
-    generateBrandedQR();
-  }
-  function deleteProfile(idx) {
-    const profiles = getSavedProfiles();
-    profiles.splice(idx, 1);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
-    renderSavedList();
-  }
-  function exportBackup() {
-    const blob = new Blob([JSON.stringify(getSavedProfiles(), null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "GLF_Cards_Backup.json";
-    a.click();
-  }
-  document.getElementById("inBackup").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      try {
-        const data = JSON.parse(ev.target.result);
-        if (!Array.isArray(data)) throw new Error("Invalid backup file");
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        renderSavedList();
-        setStatus("Backup imported successfully!", "status-ok");
-      } catch (err) {
-        setStatus("Error importing backup: " + err.message, "status-err");
-      }
-    };
-    reader.readAsText(file);
-  });
-
-  // Publish to GitHub API
-  function setStatus(text, cls) {
-    const el = document.getElementById("statusMsg");
-    el.textContent = text;
-    el.className = "status-msg " + cls;
-  }
-  function utf8ToBase64(str) {
-    return btoa(unescape(encodeURIComponent(str)));
   }
 
   async function publishToGitHub() {
     const token = els.token.value.trim();
     const slug = sanitizeSlug(els.slug.value);
     if (!token) return setStatus("Please paste your GitHub Token first.", "status-err");
-    if (!slug) return setStatus("Please enter a folder name (e.g., magda).", "status-err");
+    if (!slug) return setStatus("Please enter a folder name (e.g. john-doe).", "status-err");
 
     const btn = document.getElementById("btnPublish");
     btn.disabled = true;
-    setStatus("Please wait, updating on GitHub...", "status-info");
+    setStatus("Please wait, saving on GitHub...", "status-info");
 
     const path = `${slug}/index.html`;
     const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`;
@@ -703,15 +824,19 @@ function saveVCard() {
     };
 
     try {
-      let sha = undefined;
-      const getRes = await fetch(apiUrl, { headers });
-      if (getRes.ok) {
-        const getData = await getRes.json();
-        sha = getData.sha;
+      let sha = currentSha;
+      if (!sha) {
+        const getRes = await fetch(apiUrl, { headers });
+        if (getRes.ok) {
+          const getData = await getRes.json();
+          sha = getData.sha;
+        }
       }
 
       const body = {
-        message: `Update digital card for ${els.name.value}`,
+        message: isEditMode
+          ? `Update existing card for ${els.name.value}`
+          : `Create new card for ${els.name.value}`,
         content: utf8ToBase64(buildFinalHTML())
       };
       if (sha) body.sha = sha;
@@ -724,13 +849,20 @@ function saveVCard() {
 
       if (!putRes.ok) {
         const errData = await putRes.json();
-        throw new Error(errData.message || "Failed to update GitHub.");
+        throw new Error(errData.message || "Failed to save on GitHub.");
       }
+
+      const putData = await putRes.json();
+      currentSha = putData.content?.sha || sha;
+      isEditMode = true;
+      els.slug.disabled = true;
+      document.getElementById("modeBadge").textContent = `Mode: Editing /${slug}/`;
+      btn.textContent = "Save & Overwrite on GitHub";
 
       const liveUrl = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/${slug}/`;
       els.qrUrl.value = liveUrl;
       generateBrandedQR();
-      setStatus(`Updated! It may take ~1 min to go live at: ${liveUrl}`, "status-ok");
+      setStatus(`Saved! Live link (updates in ~1 min): ${liveUrl}`, "status-ok");
     } catch (err) {
       setStatus("Error: " + err.message, "status-err");
     } finally {
@@ -738,7 +870,7 @@ function saveVCard() {
     }
   }
 
-  // Branded QR Code (with center logo + name)
+  // Branded QR Code
   function generateBrandedQR() {
     const canvas = document.getElementById("qrCanvas");
     const ctx = canvas.getContext("2d");
@@ -760,11 +892,8 @@ function saveVCard() {
       ctx.fillRect(0, 0, size, size);
       if (qrImg) ctx.drawImage(qrImg, 20, 20, size - 40, size - 40);
 
-      // White center badge
-      const boxW = 240;
-      const boxH = 140;
-      const boxX = (size - boxW) / 2;
-      const boxY = (size - boxH) / 2;
+      const boxW = 240, boxH = 140;
+      const boxX = (size - boxW) / 2, boxY = (size - boxH) / 2;
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(boxX, boxY, boxW, boxH);
 
@@ -772,17 +901,14 @@ function saveVCard() {
         ctx.fillStyle = els.color.value;
         ctx.textAlign = "center";
         ctx.font = "600 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-        ctx.fillText(els.name.value, size / 2, boxY + boxH - 18);
+        ctx.fillText(els.name.value || "GLF", size / 2, boxY + boxH - 18);
       };
 
       const logo = new Image();
       logo.crossOrigin = "anonymous";
       logo.onload = () => {
-        const maxLogoW = 170;
-        const maxLogoH = 85;
-        const ratio = Math.min(maxLogoW / logo.width, maxLogoH / logo.height);
-        const lw = logo.width * ratio;
-        const lh = logo.height * ratio;
+        const ratio = Math.min(170 / logo.width, 85 / logo.height);
+        const lw = logo.width * ratio, lh = logo.height * ratio;
         ctx.drawImage(logo, (size - lw) / 2, boxY + 12, lw, lh);
         drawText();
       };
@@ -795,12 +921,9 @@ function saveVCard() {
     const canvas = document.getElementById("qrCanvas");
     const a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
-    a.download = els.name.value.replace(/\s+/g, "_") + "_QR.png";
+    a.download = (els.name.value || "GLF").replace(/\s+/g, "_") + "_QR.png";
     a.click();
   }
-
-  renderSavedList();
-  generateBrandedQR();
 </script>
 </body>
 </html>
