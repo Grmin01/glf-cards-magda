@@ -333,6 +333,24 @@
       border-radius: 3px;
       word-break: break-all;
     }
+    .pos-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .pos-control input[type="range"] {
+      flex: 1;
+      accent-color: #292F7A;
+      cursor: pointer;
+    }
+    .pos-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: #292F7A;
+      min-width: 34px;
+      text-align: right;
+    }
 
     /* Color picker + OK + 7 swatches */
     .color-row { display: flex; align-items: center; gap: 6px; }
@@ -464,14 +482,14 @@
       bottom: -1px;
       left: 0;
       width: 100%;
-      height: 75px;
+      height: 52px;
       display: block;
     }
     .logo-wrap {
       display: flex;
       justify-content: flex-end;
       padding: 0 24px;
-      margin-top: -28px;
+      margin-top: -22px;
       min-height: 50px;
       position: relative;
       z-index: 2;
@@ -609,6 +627,11 @@
             <button type="button" class="btn btn-danger" onclick="removePhoto()">Remove</button>
           </div>
           <span class="file-name" id="photoFileName">No file selected</span>
+          <label style="margin-top:4px;">Photo Vertical Position (Up / Down)</label>
+          <div class="pos-control">
+            <input type="range" id="inPhotoPos" min="0" max="100" value="10">
+            <span class="pos-val" id="photoPosVal">10%</span>
+          </div>
         </div>
         <div class="field">
           <label>Company Logo</label>
@@ -616,7 +639,7 @@
             <input type="file" id="inLogo" accept="image/*">
             <button type="button" class="btn btn-danger" onclick="removeLogo()">Remove</button>
           </div>
-          <span class="file-name" id="logoFileName">glf-logo.png</span>
+          <span class="file-name" id="logoFileName">No file selected</span>
         </div>
       </div>
 
@@ -729,7 +752,7 @@
         <div id="qrLoading" class="qr-loading">
           <div class="spinner"></div>
           <span>Publishing on GitHub...</span>
-          <small id="qrCountdown">Generating QR Code in 60s</small>
+          <small id="qrCountdown">Generating QR Code in 5s</small>
         </div>
 
         <canvas id="qrCanvas" width="600" height="600" style="display:none;"></canvas>
@@ -760,7 +783,7 @@
           </div>
 
           <div class="logo-wrap">
-            <img id="prevLogo" src="glf-logo.png" alt="Company Logo">
+            <img id="prevLogo" src="" alt="Company Logo" style="display:none;">
           </div>
 
           <div class="info">
@@ -846,7 +869,7 @@
   let isEditMode = false;
   let repoFolders = [];
   let photoDataUrl = "";
-  let logoDataUrl = "glf-logo.png";
+  let logoDataUrl = "";
   let idleTimer = null;
   let hasPendingUpdate = false;
   let qrCountdownTimer = null;
@@ -865,6 +888,7 @@
     colorHex: document.getElementById("inColorHex"),
     textColor: document.getElementById("inTextColor"),
     textColorHex: document.getElementById("inTextColorHex"),
+    photoPos: document.getElementById("inPhotoPos"),
     slug: document.getElementById("inSlug"),
     token: document.getElementById("inToken"),
     qrUrl: document.getElementById("inQrUrl")
@@ -872,6 +896,13 @@
 
   els.token.value = localStorage.getItem(TOKEN_KEY) || DEFAULT_GH_TOKEN;
   els.token.addEventListener("input", () => localStorage.setItem(TOKEN_KEY, els.token.value.trim()));
+
+  // Live Photo Vertical Position Control
+  els.photoPos.addEventListener("input", () => {
+    const val = els.photoPos.value;
+    document.getElementById("photoPosVal").textContent = `${val}%`;
+    document.getElementById("prevPhoto").style.objectPosition = `center ${val}%`;
+  });
 
   // Responsive Preview Auto-Scale
   function fitPreviewToScreen() {
@@ -1020,6 +1051,8 @@
     els.colorHex.value = "#292F7A";
     els.textColor.value = "#292F7A";
     els.textColorHex.value = "#292F7A";
+    els.photoPos.value = 10;
+    document.getElementById("photoPosVal").textContent = "10%";
     els.slug.value = "";
     els.slug.disabled = false;
     els.qrUrl.value = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/`;
@@ -1030,12 +1063,14 @@
     const pImg = document.getElementById("prevPhoto");
     pImg.src = "";
     pImg.style.display = "none";
+    pImg.style.objectPosition = "center 10%";
 
-    logoDataUrl = "glf-logo.png";
-    document.getElementById("logoFileName").textContent = "glf-logo.png";
+    logoDataUrl = "";
+    document.getElementById("inLogo").value = "";
+    document.getElementById("logoFileName").textContent = "No file selected";
     const lImg = document.getElementById("prevLogo");
-    lImg.src = logoDataUrl;
-    lImg.style.display = "block";
+    lImg.src = "";
+    lImg.style.display = "none";
 
     document.getElementById("modeBadge").textContent = "Mode: Create New vCard";
     document.getElementById("btnPublish").textContent = "Save";
@@ -1178,6 +1213,11 @@
       els.textColor.value = loadedTextColor;
       els.textColorHex.value = loadedTextColor;
 
+      const posMatch = styleText.match(/object-position:\s*center\s+(\d+)%/i);
+      const loadedPos = posMatch ? Number(posMatch[1]) : 10;
+      els.photoPos.value = loadedPos;
+      document.getElementById("photoPosVal").textContent = `${loadedPos}%`;
+
       const photoSrc = doc.querySelector("img.photo")?.getAttribute("src") || "";
       const logoSrc = doc.querySelector(".logo-wrap img")?.getAttribute("src") || "";
       photoDataUrl = photoSrc;
@@ -1185,6 +1225,7 @@
       const pImg = document.getElementById("prevPhoto");
       const lImg = document.getElementById("prevLogo");
       pImg.src = photoSrc; pImg.style.display = photoSrc ? "block" : "none";
+      pImg.style.objectPosition = `center ${loadedPos}%`;
       lImg.src = logoSrc; lImg.style.display = logoSrc ? "block" : "none";
 
       document.getElementById("photoFileName").textContent = photoSrc
@@ -1228,6 +1269,7 @@
     document.getElementById("cardRoot").style.setProperty("--brand-color", c);
     document.getElementById("cardRoot").style.setProperty("--text-color", tc);
     document.getElementById("wavePath").setAttribute("fill", c);
+    document.getElementById("prevPhoto").style.objectPosition = `center ${els.photoPos.value}%`;
   }
 
   Object.values(els).forEach(input => {
@@ -1263,12 +1305,15 @@
   handleFile("inPhoto", "photoFileName", (url) => {
     photoDataUrl = url;
     const pImg = document.getElementById("prevPhoto");
-    pImg.src = url; pImg.style.display = "block";
+    pImg.src = url;
+    pImg.style.display = "block";
+    pImg.style.objectPosition = `center ${els.photoPos.value}%`;
   });
   handleFile("inLogo", "logoFileName", (url) => {
     logoDataUrl = url;
     const lImg = document.getElementById("prevLogo");
-    lImg.src = url; lImg.style.display = "block";
+    lImg.src = url;
+    lImg.style.display = "block";
   });
 
   function buildVCard() {
@@ -1302,6 +1347,7 @@
   function buildFinalHTML() {
     const c = els.color.value;
     const tc = els.textColor.value;
+    const pos = els.photoPos.value;
     const fullName = getFullName();
     const vcardStr = JSON.stringify(buildVCard());
     const photoTag = photoDataUrl ? `<img class="photo" src="${photoDataUrl}" alt="${fullName}">` : "";
@@ -1321,9 +1367,9 @@
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #e9ecf2; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
 .card { background: #fff; width: 100%; max-width: 360px; border-radius: 6px; overflow: hidden; box-shadow: 0 14px 36px rgba(41,47,122,0.16); }
 .header { position: relative; height: 370px; background: #f1f5f9; overflow: hidden; }
-.header img.photo { width: 100%; height: 100%; object-fit: cover; object-position: center 10%; filter: grayscale(100%); display: block; }
-.wave { position: absolute; bottom: -1px; left: 0; width: 100%; height: 75px; display: block; }
-.logo-wrap { display: flex; justify-content: flex-end; padding: 0 24px; margin-top: -28px; min-height: 50px; position: relative; z-index: 2; }
+.header img.photo { width: 100%; height: 100%; object-fit: cover; object-position: center ${pos}%; filter: grayscale(100%); display: block; }
+.wave { position: absolute; bottom: -1px; left: 0; width: 100%; height: 52px; display: block; }
+.logo-wrap { display: flex; justify-content: flex-end; padding: 0 24px; margin-top: -22px; min-height: 50px; position: relative; z-index: 2; }
 .logo-wrap img { height: 50px; object-fit: contain; }
 .info { margin: -8px 24px 20px; padding-left: 14px; border-left: 3px solid ${c}; position: relative; z-index: 2; }
 .info h1 { font-size: 21px; color: ${tc}; font-weight: 800; margin-bottom: 3px; }
@@ -1445,8 +1491,8 @@ setInterval(() => {
 
       const liveUrl = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/${slug}/`;
       els.qrUrl.value = liveUrl;
-      startQRCountdown();
-      setStatus(`Saved! Waiting ~1 min for GitHub Pages to update: ${liveUrl}`, "status-info");
+      startQRCountdown(5);
+      setStatus(`Saved! Live link (updates shortly): ${liveUrl}`, "status-info");
     } catch (err) {
       setStatus("Error: " + err.message, "status-err");
     } finally {
@@ -1454,7 +1500,7 @@ setInterval(() => {
     }
   }
 
-  function startQRCountdown(seconds = 10) {
+  function startQRCountdown(seconds = 5) {
     clearInterval(qrCountdownTimer);
     document.getElementById("qrPlaceholder").style.display = "none";
     document.getElementById("qrCanvas").style.display = "none";
