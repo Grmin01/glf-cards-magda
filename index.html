@@ -48,34 +48,36 @@
       z-index: 1;
     }
 
-    /* Minimalist Side Arrows (no circle) */
+    /* Side Arrows */
     .carousel-arrow {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
       z-index: 3;
-      width: 48px;
-      height: 64px;
-      border: none;
-      background: transparent;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(10, 12, 18, 0.45);
       color: #ffffff;
+      font-size: 26px;
+      line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: all 0.2s ease;
     }
     .carousel-arrow:hover {
-      opacity: 0.75;
-      transform: translateY(-50%) scale(1.08);
+      background: rgba(41, 47, 122, 0.9);
+      border-color: #ffffff;
     }
-    .carousel-arrow.prev { left: 18px; }
-    .carousel-arrow.next { right: 18px; }
+    .carousel-arrow.prev { left: 22px; }
+    .carousel-arrow.next { right: 22px; }
     @media (max-width: 600px) {
-      .carousel-arrow { width: 38px; height: 52px; }
-      .carousel-arrow.prev { left: 8px; }
-      .carousel-arrow.next { right: 8px; }
+      .carousel-arrow { width: 38px; height: 38px; font-size: 22px; }
+      .carousel-arrow.prev { left: 10px; }
+      .carousel-arrow.next { right: 10px; }
     }
 
     .home-box {
@@ -301,36 +303,6 @@
     .format-select:focus { border-color: #292F7A; }
     .field input:disabled { background: #f3f4f6; color: #6b7280; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    /* Fixed +353 Phone Input */
-    .phone-wrap {
-      display: flex;
-      align-items: stretch;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      overflow: hidden;
-      background: #ffffff;
-    }
-    .phone-wrap:focus-within { border-color: #292F7A; }
-    .phone-prefix {
-      display: flex;
-      align-items: center;
-      padding: 0 10px;
-      background: #f1f5f9;
-      color: #292F7A;
-      font-size: 13px;
-      font-weight: 700;
-      border-right: 1px solid #cbd5e1;
-      user-select: none;
-    }
-    .phone-wrap input {
-      border: none !important;
-      flex: 1;
-      padding: 9px 10px;
-      font-size: 13px;
-      outline: none;
-    }
-
     .download-row {
       display: grid;
       grid-template-columns: 110px 1fr;
@@ -600,7 +572,7 @@
 </head>
 <body>
 
-<!-- 1. HOME / START SCREEN WITH GLF CAROUSEL & MINIMALIST ARROWS -->
+<!-- 1. HOME / START SCREEN WITH GLF CAROUSEL & SIDE ARROWS -->
 <section class="home-screen" id="homeScreen">
   <div class="hero-carousel" id="heroCarousel">
     <img src="carousel/1.avif" class="active" alt="GLF Project 1">
@@ -612,16 +584,8 @@
   </div>
   <div class="hero-overlay"></div>
 
-  <button type="button" class="carousel-arrow prev" onclick="heroMove(-1)" aria-label="Previous slide">
-    <svg width="28" height="44" viewBox="0 0 28 44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="22 4 6 22 22 40"></polyline>
-    </svg>
-  </button>
-  <button type="button" class="carousel-arrow next" onclick="heroMove(1)" aria-label="Next slide">
-    <svg width="28" height="44" viewBox="0 0 28 44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="6 4 22 22 6 40"></polyline>
-    </svg>
-  </button>
+  <button type="button" class="carousel-arrow prev" onclick="heroMove(-1)" aria-label="Previous slide">‹</button>
+  <button type="button" class="carousel-arrow next" onclick="heroMove(1)" aria-label="Next slide">›</button>
 
   <div class="home-box">
     <img class="home-logo" src="glf-logo.png" alt="GLF Facade Specialists" onerror="this.style.display='none'">
@@ -699,11 +663,14 @@
         <label>Company</label>
         <input type="text" id="inCompany" value="Gunn Lennon Fabrications Ltd.">
       </div>
-      <div class="field">
-        <label>Mobile Phone</label>
-        <div class="phone-wrap">
-          <span class="phone-prefix">+353</span>
-          <input type="text" id="inMobile" placeholder="83 111 7045" inputmode="numeric">
+      <div class="row-2">
+        <div class="field">
+          <label>Mobile Phone</label>
+          <input type="text" id="inMobile" placeholder="+353 ...">
+        </div>
+        <div class="field">
+          <label>Office Phone</label>
+          <input type="text" id="inOffice" value="+353 1 968 5228">
         </div>
       </div>
       <div class="field">
@@ -834,6 +801,10 @@
               <div class="icon"><svg viewBox="0 0 24 24"><path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3zm1 17H7V4h10v14zm-5 3.5c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/></svg></div>
               <div class="link-text"><span class="main" id="prevMobile">+353 ...</span><span class="sub">mobile</span></div>
             </a>
+            <a class="link-item" id="prevOfficeLink" href="#">
+              <div class="icon"><svg viewBox="0 0 24 24"><path d="M21 8.5c-1.5-1.9-5-3-9-3s-7.5 1.1-9 3c-.6.8-.5 1.9.1 2.6.5.6 1.3.9 2.1.7l2.1-.5c.7-.2 1.2-.8 1.2-1.6V8.9c1.1-.3 2.3-.4 3.5-.4s2.4.1 3.5.4v.8c0 .7.5 1.4 1.2 1.6l2.1.5c.8.2 1.6-.1 2.1-.7.6-.7.7-1.8.1-2.6zM7.5 11.8L5.2 17c-.4.9.2 2 1.2 2h.6v1h2v-1h6v1h2v-1h.6c1 0 1.6-1.1 1.2-2l-2.3-5.2c-.3-.6-.9-.8-1.5-.8H9c-.6 0-1.2.2-1.5.8zm4.5.9c1.7 0 3 1.3 3 3s-1.3 3-3 3-3-1.3-3-3 1.3-3 3-3zm0 1.2a.5.5 0 100 1 .5.5 0 000-1zm-1.4.8a.5.5 0 100 1 .5.5 0 000-1zm2.8 0a.5.5 0 100 1 .5.5 0 000-1zm-1.8 1.6a.5.5 0 100 1 .5.5 0 000-1zm.8 0a.5.5 0 100 1 .5.5 0 000-1z"/></svg></div>
+              <div class="link-text"><span class="main" id="prevOffice">+353 1 968 5228</span><span class="sub">office</span></div>
+            </a>
             <a class="link-item" id="prevEmailLink" href="#">
               <div class="icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
               <div class="link-text"><span class="main" id="prevEmail">name@glf.ie</span><span class="sub">work</span></div>
@@ -871,7 +842,7 @@
   const DEFAULT_GH_TOKEN = "";
   const CAROUSEL_FILES = ["1.avif", "2.jpg", "3.jpg", "4.jpg", "5.jpg", "6.jpg"];
 
-  // Hero Carousel with minimalist arrows
+  // Hero Carousel with side arrows
   const heroImgs = document.querySelectorAll("#heroCarousel img");
   let heroIdx = 0;
   let heroTimer = null;
@@ -913,6 +884,7 @@
     title: document.getElementById("inTitle"),
     company: document.getElementById("inCompany"),
     mobile: document.getElementById("inMobile"),
+    office: document.getElementById("inOffice"),
     email: document.getElementById("inEmail"),
     website: document.getElementById("inWebsite"),
     linkedin: document.getElementById("inLinkedin"),
@@ -994,31 +966,6 @@
     return [els.firstName.value.trim(), els.lastName.value.trim()].filter(Boolean).join(" ");
   }
   function cleanPhone(p) { return (p || "").replace(/[^+\d]/g, ""); }
-
-  // Irish Phone Auto-Formatting (83 111 7045 or 1 968 5228)
-  function formatIrishPhone(raw) {
-    let digits = (raw || "").replace(/\D/g, "");
-    if (digits.startsWith("353")) digits = digits.slice(3);
-    if (digits.startsWith("0")) digits = digits.slice(1);
-    digits = digits.slice(0, 9);
-
-    if (digits.startsWith("1")) {
-      const p1 = digits.slice(0, 1);
-      const p2 = digits.slice(1, 4);
-      const p3 = digits.slice(4, 8);
-      return [p1, p2, p3].filter(Boolean).join(" ");
-    }
-    const p1 = digits.slice(0, 2);
-    const p2 = digits.slice(2, 5);
-    const p3 = digits.slice(5, 9);
-    return [p1, p2, p3].filter(Boolean).join(" ");
-  }
-
-  function getFullMobile() {
-    const formatted = formatIrishPhone(els.mobile.value);
-    return formatted ? `+353 ${formatted}` : "";
-  }
-
   function shortUrl(u) { return (u || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""); }
   function shortLinkedin(u) {
     const m = (u || "").match(/linkedin\.com\/in\/([^\/?#]+)/i);
@@ -1103,6 +1050,7 @@
     els.title.value = "";
     els.company.value = "Gunn Lennon Fabrications Ltd.";
     els.mobile.value = "";
+    els.office.value = "+353 1 968 5228";
     els.email.value = "";
     els.website.value = "https://glffacades.com/";
     els.linkedin.value = "";
@@ -1254,7 +1202,8 @@
         const sub = item.querySelector(".sub")?.textContent.trim().toLowerCase() || "";
         const mainText = item.querySelector(".main")?.textContent.trim() || "";
         const href = item.getAttribute("href") || "";
-        if (sub === "mobile") els.mobile.value = formatIrishPhone(mainText);
+        if (sub === "mobile") els.mobile.value = mainText;
+        else if (sub === "office") els.office.value = mainText;
         else if (sub === "work") els.email.value = mainText;
         else if (href.includes("linkedin.com")) els.linkedin.value = href;
         else if (href.startsWith("http")) els.website.value = href;
@@ -1308,12 +1257,13 @@
 
   function updatePreview() {
     const fullName = getFullName();
-    const fullMobile = getFullMobile();
     document.getElementById("prevName").textContent = fullName || "Full Name";
     document.getElementById("prevTitle").textContent = els.title.value || "Job Title";
     document.getElementById("prevCompany").textContent = els.company.value || "Company";
-    document.getElementById("prevMobile").textContent = fullMobile || "+353 ...";
-    document.getElementById("prevMobileLink").href = fullMobile ? "tel:" + cleanPhone(fullMobile) : "#";
+    document.getElementById("prevMobile").textContent = els.mobile.value || "+353 ...";
+    document.getElementById("prevMobileLink").href = "tel:" + cleanPhone(els.mobile.value);
+    document.getElementById("prevOffice").textContent = els.office.value || "+353 ...";
+    document.getElementById("prevOfficeLink").href = "tel:" + cleanPhone(els.office.value);
     document.getElementById("prevEmail").textContent = els.email.value || "name@glf.ie";
     document.getElementById("prevEmailLink").href = "mailto:" + els.email.value;
     document.getElementById("prevWebsite").textContent = shortUrl(els.website.value) || "glffacades.com";
@@ -1331,9 +1281,6 @@
 
   Object.values(els).forEach(input => {
     input.addEventListener("input", () => {
-      if (input === els.mobile) {
-        els.mobile.value = formatIrishPhone(els.mobile.value);
-      }
       if (input === els.color) els.colorHex.value = els.color.value.toUpperCase();
       if (input === els.colorHex && /^#[0-9A-Fa-f]{6}$/.test(els.colorHex.value)) {
         els.color.value = els.colorHex.value;
@@ -1380,7 +1327,6 @@
     const first = els.firstName.value.trim();
     const last = els.lastName.value.trim();
     const full = getFullName();
-    const fullMobile = getFullMobile();
     return [
       "BEGIN:VCARD",
       "VERSION:3.0",
@@ -1388,7 +1334,8 @@
       `FN:${full}`,
       `ORG:${els.company.value}`,
       `TITLE:${els.title.value}`,
-      `TEL;TYPE=CELL,VOICE:${cleanPhone(fullMobile)}`,
+      `TEL;TYPE=CELL,VOICE:${cleanPhone(els.mobile.value)}`,
+      `TEL;TYPE=WORK,VOICE:${cleanPhone(els.office.value)}`,
       `EMAIL;TYPE=WORK,INTERNET:${els.email.value}`,
       `URL:${els.website.value}`,
       `URL:${els.linkedin.value}`,
@@ -1409,7 +1356,6 @@
     const tc = els.textColor.value;
     const pos = els.photoPos.value;
     const fullName = getFullName();
-    const fullMobile = getFullMobile();
     const vcardStr = JSON.stringify(buildVCard());
     const photoTag = photoDataUrl ? `<img class="photo" src="${photoDataUrl}" alt="${fullName}">` : "";
     const logoTag = logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo">` : "";
@@ -1465,7 +1411,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
     <div class="company">${els.company.value}</div>
   </div>
   <div class="links">
-    <a class="link-item" href="tel:${cleanPhone(fullMobile)}"><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3zm1 17H7V4h10v14zm-5 3.5c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/></svg></div><div class="link-text"><span class="main">${fullMobile}</span><span class="sub">mobile</span></div></a>
+    <a class="link-item" href="tel:${cleanPhone(els.mobile.value)}"><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3zm1 17H7V4h10v14zm-5 3.5c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/></svg></div><div class="link-text"><span class="main">${els.mobile.value}</span><span class="sub">mobile</span></div></a>
+    <a class="link-item" href="tel:${cleanPhone(els.office.value)}"><div class="icon"><svg viewBox="0 0 24 24"><path d="M21 8.5c-1.5-1.9-5-3-9-3s-7.5 1.1-9 3c-.6.8-.5 1.9.1 2.6.5.6 1.3.9 2.1.7l2.1-.5c.7-.2 1.2-.8 1.2-1.6V8.9c1.1-.3 2.3-.4 3.5-.4s2.4.1 3.5.4v.8c0 .7.5 1.4 1.2 1.6l2.1.5c.8.2 1.6-.1 2.1-.7.6-.7.7-1.8.1-2.6zM7.5 11.8L5.2 17c-.4.9.2 2 1.2 2h.6v1h2v-1h6v1h2v-1h.6c1 0 1.6-1.1 1.2-2l-2.3-5.2c-.3-.6-.9-.8-1.5-.8H9c-.6 0-1.2.2-1.5.8zm4.5.9c1.7 0 3 1.3 3 3s-1.3 3-3 3-3-1.3-3-3 1.3-3 3-3zm0 1.2a.5.5 0 100 1 .5.5 0 000-1zm-1.4.8a.5.5 0 100 1 .5.5 0 000-1zm2.8 0a.5.5 0 100 1 .5.5 0 000-1zm-1.8 1.6a.5.5 0 100 1 .5.5 0 000-1zm.8 0a.5.5 0 100 1 .5.5 0 000-1z"/></svg></div><div class="link-text"><span class="main">${els.office.value}</span><span class="sub">office</span></div></a>
     <a class="link-item" href="mailto:${els.email.value}"><div class="icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div><div class="link-text"><span class="main">${els.email.value}</span><span class="sub">work</span></div></a>
     <a class="link-item" href="${els.website.value}" target="_blank"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div><div class="link-text"><span class="main">${shortUrl(els.website.value)}</span></div></a>
     <a class="link-item" href="${els.linkedin.value}" target="_blank"><div class="icon"><svg viewBox="0 0 24 24"><path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z"/></svg></div><div class="link-text"><span class="main">${shortLinkedin(els.linkedin.value)}</span></div></a>
