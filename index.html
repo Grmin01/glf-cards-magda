@@ -767,6 +767,8 @@
           <button class="btn btn-primary" onclick="downloadQR()">Download QR</button>
         </div>
       </div>
+      <hr class="divider">
+      <button type="button" class="btn btn-outline" onclick="goHome()">← Home</button>
     </aside>
 
     <!-- RIGHT RESPONSIVE STATIC PREVIEW -->
@@ -1024,6 +1026,9 @@
     clearInterval(qrCountdownTimer);
     document.getElementById("editorScreen").style.display = "none";
     document.getElementById("homeScreen").style.display = "flex";
+    document.getElementById("repoListWrap").style.display = "none";
+    document.getElementById("repoSearch").value = "";
+    setStatus("", "", "homeStatus");
     setStatus("", "", "statusMsg");
   }
   function openEditor() {
