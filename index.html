@@ -344,7 +344,40 @@
       border-radius: 4px;
       border: 1px solid #e2e8f0;
     }
-
+    .qr-loading {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 220px;
+  height: 220px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  text-align: center;
+  padding: 16px;
+}
+.spinner {
+  width: 42px;
+  height: 42px;
+  border: 4px solid #e2e8f0;
+  border-top-color: #292F7A;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.qr-loading span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #292F7A;
+}
+.qr-loading small {
+  font-size: 11px;
+  color: #64748b;
+}
     /* Sticky Static Preview Area */
     .preview-area {
       position: sticky;
