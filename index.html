@@ -25,37 +25,40 @@
     }
     .header {
       position: relative;
-      height: 290px;
+      height: 360px;
       background: #f4f4f4;
+      overflow: hidden;
     }
     .header img.photo {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: top;
+      object-position: center 15%;
       filter: grayscale(100%);
+      display: block;
     }
     .wave {
       position: absolute;
       bottom: -1px;
       left: 0;
       width: 100%;
+      height: 110px;
       display: block;
     }
     .logo-wrap {
       display: flex;
       justify-content: flex-end;
-      padding: 0 22px;
-      margin-top: -8px;
+      padding: 0 24px;
+      margin-top: -16px;
       position: relative;
       z-index: 2;
     }
     .logo-wrap img {
-      height: 44px;
+      height: 56px;
       object-fit: contain;
     }
     .info {
-      margin: 10px 24px 22px;
+      margin: 8px 24px 24px;
       padding-left: 14px;
       border-left: 2px dashed #1f2937;
     }
@@ -77,7 +80,7 @@
       color: #4b5563;
     }
     .links {
-      padding: 0 24px 20px;
+      padding: 0 24px 22px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -101,7 +104,11 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-size: 17px;
+    }
+    .icon svg {
+      width: 20px;
+      height: 20px;
+      fill: #ffffff;
     }
     .link-text .main {
       display: block;
@@ -117,7 +124,7 @@
     .save-btn {
       display: block;
       width: calc(100% - 48px);
-      margin: 6px 24px 24px;
+      margin: 4px 24px 24px;
       padding: 13px;
       border: none;
       border-radius: 12px;
@@ -137,10 +144,10 @@
   <div class="card">
     <div class="header">
       <img class="photo" src="magda.jpg" alt="Magda Gluza">
-      <!-- Onda azul estilo HiHello -->
-      <svg class="wave" viewBox="0 0 500 90" preserveAspectRatio="none">
-        <path d="M0,45 C140,105 320,5 500,40 L500,90 L0,90 Z" fill="#2f55a4"/>
-        <path d="M0,58 C140,118 320,18 500,52 L500,90 L0,90 Z" fill="#ffffff"/>
+      <!-- Onda azul fiel ao original -->
+      <svg class="wave" viewBox="0 0 500 120" preserveAspectRatio="none">
+        <path d="M0,18 C110,115 215,92 310,42 C385,4 445,-2 500,12 L500,120 L0,120 Z" fill="#2f55a4"/>
+        <path d="M0,40 C110,130 215,108 310,58 C385,20 445,14 500,26 L500,120 L0,120 Z" fill="#ffffff"/>
       </svg>
     </div>
 
@@ -155,39 +162,64 @@
     </div>
 
     <div class="links">
+      <!-- Mobile (smartphone vertical igual ao original) -->
       <a class="link-item" href="tel:+353858116915">
-        <div class="icon">📱</div>
+        <div class="icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3zm1 17H7V4h10v14zm-5 3.5c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/>
+          </svg>
+        </div>
         <div class="link-text">
           <span class="main">+353 85 811 6915</span>
           <span class="sub">mobile</span>
         </div>
       </a>
 
+      <!-- Office (telefone fixo antigo de disco) -->
       <a class="link-item" href="tel:+35319685228">
-        <div class="icon">📞</div>
+        <div class="icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 8.5c-1.5-1.9-5-3-9-3s-7.5 1.1-9 3c-.6.8-.5 1.9.1 2.6.5.6 1.3.9 2.1.7l2.1-.5c.7-.2 1.2-.8 1.2-1.6V8.9c1.1-.3 2.3-.4 3.5-.4s2.4.1 3.5.4v.8c0 .7.5 1.4 1.2 1.6l2.1.5c.8.2 1.6-.1 2.1-.7.6-.7.7-1.8.1-2.6zM7.5 11.8L5.2 17c-.4.9.2 2 1.2 2h.6v1h2v-1h6v1h2v-1h.6c1 0 1.6-1.1 1.2-2l-2.3-5.2c-.3-.6-.9-.8-1.5-.8H9c-.6 0-1.2.2-1.5.8zm4.5.9c1.7 0 3 1.3 3 3s-1.3 3-3 3-3-1.3-3-3 1.3-3 3-3zm0 1.2a.5.5 0 100 1 .5.5 0 000-1zm-1.4.8a.5.5 0 100 1 .5.5 0 000-1zm2.8 0a.5.5 0 100 1 .5.5 0 000-1zm-1.8 1.6a.5.5 0 100 1 .5.5 0 000-1zm.8 0a.5.5 0 100 1 .5.5 0 000-1z"/>
+          </svg>
+        </div>
         <div class="link-text">
           <span class="main">+353 1 968 5228</span>
           <span class="sub">office</span>
         </div>
       </a>
 
+      <!-- Email -->
       <a class="link-item" href="mailto:magdagluza@glf.ie">
-        <div class="icon">✉️</div>
+        <div class="icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+          </svg>
+        </div>
         <div class="link-text">
           <span class="main">magdagluza@glf.ie</span>
           <span class="sub">work</span>
         </div>
       </a>
 
+      <!-- Website -->
       <a class="link-item" href="https://glffacades.com/" target="_blank">
-        <div class="icon">🌐</div>
+        <div class="icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+          </svg>
+        </div>
         <div class="link-text">
           <span class="main">glffacades.com</span>
         </div>
       </a>
 
+      <!-- LinkedIn -->
       <a class="link-item" href="https://www.linkedin.com/in/magda-gluza-a81a8199" target="_blank">
-        <div class="icon" style="font-weight:bold; font-size:15px;">in</div>
+        <div class="icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z"/>
+          </svg>
+        </div>
         <div class="link-text">
           <span class="main">magda-gluza-a81a8199</span>
         </div>
