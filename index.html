@@ -1445,7 +1445,7 @@ setInterval(() => {
 
       const liveUrl = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/${slug}/`;
       els.qrUrl.value = liveUrl;
-      startQRCountdown(60);
+      startQRCountdown();
       setStatus(`Saved! Waiting ~1 min for GitHub Pages to update: ${liveUrl}`, "status-info");
     } catch (err) {
       setStatus("Error: " + err.message, "status-err");
