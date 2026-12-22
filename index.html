@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magda Gluza — GLF Facade Specialists</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #eef1f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    }
+    .header {
+      position: relative;
+      height: 290px;
+      background: #f4f4f4;
+    }
+    .header img.photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      filter: grayscale(100%);
+    }
+    .wave {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      display: block;
+    }
+    .logo-wrap {
+      display: flex;
+      justify-content: flex-end;
+      padding: 0 22px;
+      margin-top: -8px;
+      position: relative;
+      z-index: 2;
+    }
+    .logo-wrap img {
+      height: 44px;
+      object-fit: contain;
+    }
+    .info {
+      margin: 10px 24px 22px;
+      padding-left: 14px;
+      border-left: 2px dashed #1f2937;
+    }
+    .info h1 {
+      font-size: 22px;
+      color: #111827;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .info .title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 2px;
+    }
+    .info .company {
+      font-size: 13px;
+      font-style: italic;
+      color: #4b5563;
+    }
+    .links {
+      padding: 0 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .link-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: #1f2937;
+      transition: opacity 0.2s;
+    }
+    .link-item:hover { opacity: 0.75; }
+    .icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #2f55a4;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 17px;
+    }
+    .link-text .main {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1f2937;
+    }
+    .link-text .sub {
+      display: block;
+      font-size: 11px;
+      color: #6b7280;
+    }
+    .save-btn {
+      display: block;
+      width: calc(100% - 48px);
+      margin: 6px 24px 24px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: #2f55a4;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .save-btn:hover { background: #244385; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="header">
+      <img class="photo" src="magda.jpg" alt="Magda Gluza">
+      <!-- Onda azul estilo HiHello -->
+      <svg class="wave" viewBox="0 0 500 90" preserveAspectRatio="none">
+        <path d="M0,45 C140,105 320,5 500,40 L500,90 L0,90 Z" fill="#2f55a4"/>
+        <path d="M0,58 C140,118 320,18 500,52 L500,90 L0,90 Z" fill="#ffffff"/>
+      </svg>
+    </div>
+
+    <div class="logo-wrap">
+      <img src="glf-logo.png" alt="GLF Facade Specialists">
+    </div>
+
+    <div class="info">
+      <h1>Magda Gluza</h1>
+      <div class="title">Head of Sales & Estimating</div>
+      <div class="company">Gunn Lennon Fabrications Ltd.</div>
+    </div>
+
+    <div class="links">
+      <a class="link-item" href="tel:+353858116915">
+        <div class="icon">📱</div>
+        <div class="link-text">
+          <span class="main">+353 85 811 6915</span>
+          <span class="sub">mobile</span>
+        </div>
+      </a>
+
+      <a class="link-item" href="tel:+35319685228">
+        <div class="icon">📞</div>
+        <div class="link-text">
+          <span class="main">+353 1 968 5228</span>
+          <span class="sub">office</span>
+        </div>
+      </a>
+
+      <a class="link-item" href="mailto:magdagluza@glf.ie">
+        <div class="icon">✉️</div>
+        <div class="link-text">
+          <span class="main">magdagluza@glf.ie</span>
+          <span class="sub">work</span>
+        </div>
+      </a>
+
+      <a class="link-item" href="https://glffacades.com/" target="_blank">
+        <div class="icon">🌐</div>
+        <div class="link-text">
+          <span class="main">glffacades.com</span>
+        </div>
+      </a>
+
+      <a class="link-item" href="https://www.linkedin.com/in/magda-gluza-a81a8199" target="_blank">
+        <div class="icon" style="font-weight:bold; font-size:15px;">in</div>
+        <div class="link-text">
+          <span class="main">magda-gluza-a81a8199</span>
+        </div>
+      </a>
+    </div>
+
+    <button class="save-btn" onclick="downloadVCard()">Save Contact</button>
+  </div>
+
+  <script>
+    function downloadVCard() {
+      const vcard = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:Gluza;Magda;;;",
+        "FN:Magda Gluza",
+        "ORG:Gunn Lennon Fabrications Ltd.",
+        "TITLE:Head of Sales & Estimating",
+        "TEL;TYPE=CELL,VOICE:+353858116915",
+        "TEL;TYPE=WORK,VOICE:+35319685228",
+        "EMAIL;TYPE=WORK,INTERNET:magdagluza@glf.ie",
+        "URL:https://glffacades.com/",
+        "URL:https://www.linkedin.com/in/magda-gluza-a81a8199",
+        "END:VCARD"
+      ].join("\r\n");
+
+      const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Magda_Gluza_GLF.vcf";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+
+</body>
+</html>
