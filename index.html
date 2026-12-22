@@ -431,11 +431,11 @@
       position: relative;
       z-index: 2;
     }
-    .info h1 { font-size: 21px; color: var(--brand-color, #292F7A); font-weight: 800; margin-bottom: 3px; }
-    .info .title { font-size: 13px; font-weight: 700; color: var(--brand-color, #292F7A); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.03em; }
-    .info .company { font-size: 12px; font-style: italic; color: var(--brand-color, #292F7A); }
+    .info h1 { font-size: 21px; color: var(--text-color, #292F7A); font-weight: 800; margin-bottom: 3px; }
+    .info .title { font-size: 13px; font-weight: 700; color: var(--text-color, #292F7A); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .info .company { font-size: 12px; font-style: italic; color: var(--text-color, #292F7A); }
     .links { padding: 0 24px 18px; display: flex; flex-direction: column; gap: 12px; }
-    .link-item { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--brand-color, #292F7A); }
+    .link-item { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-color, #292F7A); }
     .icon {
       width: 34px;
       height: 34px;
@@ -447,8 +447,8 @@
       flex-shrink: 0;
     }
     .icon svg { width: 18px; height: 18px; fill: #ffffff; }
-    .link-text .main { display: block; font-size: 13px; font-weight: 600; color: var(--brand-color, #292F7A); word-break: break-all; }
-    .link-text .sub { display: block; font-size: 10px; color: var(--brand-color, #292F7A); opacity: 0.8; text-transform: uppercase; }
+    .link-text .main { display: block; font-size: 13px; font-weight: 600; color: var(--text-color, #292F7A); word-break: break-all; }
+    .link-text .sub { display: block; font-size: 10px; color: var(--text-color, #292F7A); opacity: 0.8; text-transform: uppercase; }
     .save-btn {
       display: block;
       width: calc(100% - 48px);
@@ -605,11 +605,20 @@
         <label>LinkedIn URL</label>
         <input type="url" id="inLinkedin" placeholder="https://www.linkedin.com/in/...">
       </div>
-      <div class="field">
-        <label>Brand Color</label>
-        <div class="color-row">
-          <input type="color" id="inColor" value="#292F7A">
-          <input type="text" id="inColorHex" value="#292F7A" style="width: 110px;">
+      <div class="row-2">
+        <div class="field">
+          <label>Brand Color</label>
+          <div class="color-row">
+            <input type="color" id="inColor" value="#292F7A">
+            <input type="text" id="inColorHex" value="#292F7A" style="width: 100%;">
+          </div>
+        </div>
+        <div class="field">
+          <label>Text Color</label>
+          <div class="color-row">
+            <input type="color" id="inTextColor" value="#292F7A">
+            <input type="text" id="inTextColorHex" value="#292F7A" style="width: 100%;">
+          </div>
         </div>
       </div>
 
@@ -625,7 +634,7 @@
         <input type="password" id="inToken" placeholder="github_pat_...">
       </div>
       <div class="btn-group">
-        <button class="btn btn-success" id="btnPublish" onclick="publishToGitHub()">Save & Create on GitHub</button>
+        <button class="btn btn-success" id="btnPublish" onclick="publishToGitHub()">Save</button>
         <div id="statusMsg" class="status-msg"></div>
       </div>
 
@@ -638,7 +647,7 @@
       </div>
       <div class="qr-box">
         <div id="qrPlaceholder" style="font-size:12px;color:#64748b;text-align:center;padding:24px 12px;">
-          Click <strong>"Save & Create / Overwrite on GitHub"</strong> to generate the QR Code after publishing.
+          Click <strong>"Save"</strong> to generate the QR Code after publishing.
         </div>
 
         <div id="qrLoading" class="qr-loading">
@@ -776,6 +785,8 @@
     linkedin: document.getElementById("inLinkedin"),
     color: document.getElementById("inColor"),
     colorHex: document.getElementById("inColorHex"),
+    textColor: document.getElementById("inTextColor"),
+    textColorHex: document.getElementById("inTextColorHex"),
     slug: document.getElementById("inSlug"),
     token: document.getElementById("inToken"),
     qrUrl: document.getElementById("inQrUrl")
@@ -872,6 +883,8 @@
     els.linkedin.value = "";
     els.color.value = "#292F7A";
     els.colorHex.value = "#292F7A";
+    els.textColor.value = "#292F7A";
+    els.textColorHex.value = "#292F7A";
     els.slug.value = "";
     els.slug.disabled = false;
     els.qrUrl.value = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/`;
@@ -888,7 +901,7 @@
     lImg.style.display = "block";
 
     document.getElementById("modeBadge").textContent = "Mode: Create New vCard";
-    document.getElementById("btnPublish").textContent = "Save & Create on GitHub";
+    document.getElementById("btnPublish").textContent = "Save";
     openEditor();
   }
 
@@ -986,6 +999,14 @@
     return btoa(unescape(encodeURIComponent(str)));
   }
 
+  function rgbToHex(colorStr) {
+    if (!colorStr) return null;
+    if (/^#[0-9A-Fa-f]{6}$/.test(colorStr)) return colorStr.toUpperCase();
+    const m = colorStr.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/i);
+    if (!m) return null;
+    return "#" + [m[1], m[2], m[3]].map(v => Number(v).toString(16).padStart(2, "0")).join("").toUpperCase();
+  }
+
   async function loadExistingCard(folder) {
     setStatus(`Loading "${folder}"...`, "status-info", "homeStatus");
     try {
@@ -1022,6 +1043,12 @@
       els.color.value = /^#[0-9A-Fa-f]{6}$/.test(loadedColor) ? loadedColor : "#292F7A";
       els.colorHex.value = els.color.value.toUpperCase();
 
+      const styleText = doc.querySelector("style")?.textContent || "";
+      const textColorMatch = styleText.match(/\.info\s+h1\s*\{[^}]*color:\s*(#[0-9A-Fa-f]{6})/i);
+      const loadedTextColor = textColorMatch ? textColorMatch[1].toUpperCase() : els.color.value.toUpperCase();
+      els.textColor.value = loadedTextColor;
+      els.textColorHex.value = loadedTextColor;
+
       const photoSrc = doc.querySelector("img.photo")?.getAttribute("src") || "";
       const logoSrc = doc.querySelector(".logo-wrap img")?.getAttribute("src") || "";
       photoDataUrl = photoSrc;
@@ -1036,7 +1063,7 @@
       els.slug.disabled = true;
       els.qrUrl.value = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/${folder}/`;
       document.getElementById("modeBadge").textContent = `Mode: Editing /${folder}/`;
-      document.getElementById("btnPublish").textContent = "Save & Overwrite on GitHub";
+      document.getElementById("btnPublish").textContent = "Save";
       setStatus("", "", "homeStatus");
       openEditor();
     } catch (err) {
@@ -1061,7 +1088,9 @@
     document.getElementById("prevLinkedinLink").href = els.linkedin.value || "#";
 
     const c = els.color.value;
+    const tc = els.textColor.value;
     document.getElementById("cardRoot").style.setProperty("--brand-color", c);
+    document.getElementById("cardRoot").style.setProperty("--text-color", tc);
     document.getElementById("wavePath").setAttribute("fill", c);
   }
 
@@ -1070,6 +1099,10 @@
       if (input === els.color) els.colorHex.value = els.color.value.toUpperCase();
       if (input === els.colorHex && /^#[0-9A-Fa-f]{6}$/.test(els.colorHex.value)) {
         els.color.value = els.colorHex.value;
+      }
+      if (input === els.textColor) els.textColorHex.value = els.textColor.value.toUpperCase();
+      if (input === els.textColorHex && /^#[0-9A-Fa-f]{6}$/.test(els.textColorHex.value)) {
+        els.textColor.value = els.textColorHex.value;
       }
       if (input === els.slug && !isEditMode) {
         const slug = sanitizeSlug(els.slug.value);
@@ -1131,6 +1164,7 @@
 
   function buildFinalHTML() {
     const c = els.color.value;
+    const tc = els.textColor.value;
     const fullName = getFullName();
     const vcardStr = JSON.stringify(buildVCard());
     const photoTag = photoDataUrl ? `<img class="photo" src="${photoDataUrl}" alt="${fullName}">` : "";
@@ -1155,15 +1189,15 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
 .logo-wrap { display: flex; justify-content: flex-end; padding: 0 24px; margin-top: -28px; min-height: 50px; position: relative; z-index: 2; }
 .logo-wrap img { height: 50px; object-fit: contain; }
 .info { margin: -8px 24px 20px; padding-left: 14px; border-left: 3px solid ${c}; position: relative; z-index: 2; }
-.info h1 { font-size: 21px; color: ${c}; font-weight: 800; margin-bottom: 3px; }
-.info .title { font-size: 13px; font-weight: 700; color: ${c}; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.03em; }
-.info .company { font-size: 12px; font-style: italic; color: ${c}; }
+.info h1 { font-size: 21px; color: ${tc}; font-weight: 800; margin-bottom: 3px; }
+.info .title { font-size: 13px; font-weight: 700; color: ${tc}; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.03em; }
+.info .company { font-size: 12px; font-style: italic; color: ${tc}; }
 .links { padding: 0 24px 18px; display: flex; flex-direction: column; gap: 12px; }
-.link-item { display: flex; align-items: center; gap: 12px; text-decoration: none; color: ${c}; }
+.link-item { display: flex; align-items: center; gap: 12px; text-decoration: none; color: ${tc}; }
 .icon { width: 34px; height: 34px; border-radius: 50%; background: ${c}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .icon svg { width: 18px; height: 18px; fill: #fff; }
-.link-text .main { display: block; font-size: 13px; font-weight: 600; color: ${c}; word-break: break-all; }
-.link-text .sub { display: block; font-size: 10px; color: ${c}; opacity: 0.8; text-transform: uppercase; }
+.link-text .main { display: block; font-size: 13px; font-weight: 600; color: ${tc}; word-break: break-all; }
+.link-text .sub { display: block; font-size: 10px; color: ${tc}; opacity: 0.8; text-transform: uppercase; }
 .save-btn { display: block; width: calc(100% - 48px); margin: 4px 24px 18px; padding: 13px; border: none; border-radius: 4px; background: ${c}; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; cursor: pointer; }
 .card-carousel { position: relative; width: 100%; height: 155px; background: #141720; overflow: hidden; }
 .card-carousel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s ease-in-out; }
@@ -1241,7 +1275,6 @@ setInterval(() => {
     };
 
     try {
-      // Always fetch the latest SHA (no-store prevents 409 SHA conflict)
       let sha = null;
       const getRes = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: "no-store" });
       if (getRes.ok) {
@@ -1271,7 +1304,7 @@ setInterval(() => {
       isEditMode = true;
       els.slug.disabled = true;
       document.getElementById("modeBadge").textContent = `Mode: Editing /${slug}/`;
-      btn.textContent = "Save & Overwrite on GitHub";
+      btn.textContent = "Save";
 
       const liveUrl = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/${slug}/`;
       els.qrUrl.value = liveUrl;
