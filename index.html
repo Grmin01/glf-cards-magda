@@ -3,185 +3,304 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GLF Digital Card Studio</title>
+  <title>GLF Facade Specialists — Digital Card Studio</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #eef1f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f0f2f6;
       color: #1f2937;
       min-height: 100vh;
     }
 
-    /* Start / Home Modal */
+    /* 1. HOME / START SCREEN WITH FULLSCREEN GLF CAROUSEL */
     .home-screen {
+      position: relative;
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
       padding: 24px;
+      overflow: hidden;
+      background: #1a1e4f;
     }
-    .home-box {
-      background: #ffffff;
+    .hero-carousel {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .hero-carousel img {
+      position: absolute;
+      inset: 0;
       width: 100%;
-      max-width: 520px;
-      border-radius: 20px;
-      padding: 36px 32px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+    }
+    .hero-carousel img.active {
+      opacity: 1;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(41, 47, 122, 0.86) 0%, rgba(20, 24, 66, 0.72) 100%);
+      z-index: 1;
+    }
+    .hero-dots {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 2;
+    }
+    .hero-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .hero-dot.active {
+      background: #ffffff;
+    }
+
+    .home-box {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      width: 100%;
+      max-width: 540px;
+      border-radius: 6px;
+      padding: 40px 34px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      border-top: 5px solid #292F7A;
       text-align: center;
     }
+    .home-logo {
+      height: 58px;
+      margin-bottom: 16px;
+      object-fit: contain;
+    }
     .home-box h1 {
-      font-size: 24px;
+      font-size: 22px;
       color: #292F7A;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
       margin-bottom: 8px;
     }
     .home-box p {
       font-size: 14px;
-      color: #6b7280;
-      margin-bottom: 24px;
+      color: #4b5563;
+      line-height: 1.5;
+      margin-bottom: 26px;
     }
     .home-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
     }
-    @media (max-width: 520px) {
-      .home-actions { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 520px) { .home-actions { grid-template-columns: 1fr; } }
+
     .repo-list-wrap {
       display: none;
       text-align: left;
-      margin-top: 16px;
+      margin-top: 18px;
       border-top: 1px solid #e5e7eb;
-      padding-top: 16px;
+      padding-top: 18px;
     }
     .repo-search {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid #d1d5db;
-      border-radius: 8px;
+      border-radius: 4px;
       font-size: 13px;
       margin-bottom: 10px;
       outline: none;
     }
     .repo-search:focus { border-color: #292F7A; }
     .repo-list {
-      max-height: 240px;
+      max-height: 220px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
     .repo-item {
-      padding: 10px 12px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      cursor: pointer;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid #292F7A;
+      border-radius: 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 14px;
-      font-weight: 600;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
       color: #292F7A;
-      transition: background 0.15s;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
-    .repo-item:hover { background: #eef2ff; border-color: #292F7A; }
-    .repo-item span.sub { font-size: 11px; color: #6b7280; font-weight: 400; }
+    .repo-item-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-edit-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+      background: #292F7A;
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .btn-edit-sm:hover { background: #1e235e; }
+    .btn-del-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 3px;
+      cursor: pointer;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .btn-del-sm:hover { background: #fecaca; }
 
-    /* Editor Layout */
+    /* Corporate GLF Button Style */
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid transparent;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-primary { background: #292F7A; color: #ffffff; border-color: #292F7A; }
+    .btn-primary:hover { background: #1e235e; border-color: #1e235e; }
+    .btn-outline { background: transparent; color: #292F7A; border-color: #292F7A; }
+    .btn-outline:hover { background: #292F7A; color: #ffffff; }
+    .btn-success { background: #15803d; color: #ffffff; border-color: #15803d; }
+    .btn-secondary { background: #e5e7eb; color: #1f2937; border-color: #d1d5db; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; padding: 6px 8px; font-size: 10px; width: auto; white-space: nowrap; }
+    .btn-sm { padding: 7px 12px; font-size: 11px; width: auto; }
+    .btn-xs { padding: 8px 6px; font-size: 11px; }
+    .btn-group { display: flex; flex-direction: column; gap: 8px; }
+
+    /* 2. EDITOR LAYOUT WITH STICKY STATIC PREVIEW */
     .editor-screen { display: none; }
     .layout {
       display: grid;
-      grid-template-columns: 400px 1fr;
+      grid-template-columns: 420px 1fr;
+      align-items: start;
       min-height: 100vh;
     }
     @media (max-width: 920px) {
       .layout { grid-template-columns: 1fr; }
+      .preview-area { position: static !important; height: auto !important; }
     }
     .sidebar {
       background: #ffffff;
       border-right: 1px solid #e5e7eb;
-      padding: 20px;
-      overflow-y: auto;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      min-height: 100vh;
     }
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #292F7A;
     }
-    .sidebar h2 { font-size: 18px; color: #292F7A; }
+    .sidebar h2 {
+      font-size: 16px;
+      color: #292F7A;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
     .mode-badge {
       font-size: 11px;
       font-weight: 700;
       padding: 4px 8px;
-      border-radius: 6px;
+      border-radius: 3px;
       background: #eef2ff;
       color: #292F7A;
+      border-left: 3px solid #292F7A;
+      display: inline-block;
     }
     .section-title {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.07em;
       color: #292F7A;
-      margin-top: 4px;
+      margin-top: 6px;
     }
     .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 12px; font-weight: 600; color: #374151; }
+    .field label { font-size: 11px; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 0.03em; }
     .field input[type="text"],
     .field input[type="email"],
     .field input[type="url"],
     .field input[type="password"] {
-      padding: 8px 10px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
       font-size: 13px;
       outline: none;
     }
     .field input:focus { border-color: #292F7A; }
     .field input:disabled { background: #f3f4f6; color: #6b7280; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .file-row {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       padding: 10px;
-      background: #f9fafb;
+      background: #f8fafc;
       border: 1px dashed #cbd5e1;
-      border-radius: 8px;
+      border-radius: 4px;
     }
-    .file-row input[type="file"] { font-size: 12px; }
+    .file-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .file-control input[type="file"] { font-size: 11px; width: 100%; }
     .color-row { display: flex; align-items: center; gap: 10px; }
     .color-row input[type="color"] { width: 40px; height: 32px; border: none; background: none; cursor: pointer; }
     .divider { border: none; border-top: 1px solid #e5e7eb; margin: 4px 0; }
-    .btn {
-      width: 100%;
-      padding: 10px 12px;
-      border: none;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-    .btn:hover { opacity: 0.9; }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: #292F7A; color: #fff; }
-    .btn-success { background: #15803d; color: #fff; }
-    .btn-secondary { background: #e5e7eb; color: #1f2937; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; }
-    .btn-group { display: flex; flex-direction: column; gap: 8px; }
     .status-msg {
       font-size: 12px;
       padding: 8px 10px;
-      border-radius: 8px;
+      border-radius: 4px;
       display: none;
       word-break: break-word;
     }
@@ -196,45 +315,50 @@
       align-items: center;
       gap: 10px;
       padding: 12px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
     }
     #qrCanvas {
       width: 220px;
       height: 220px;
       background: #fff;
-      border-radius: 8px;
-      border: 1px solid #e5e7eb;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
     }
 
-    /* Preview Area */
+    /* Sticky Static Preview Area */
     .preview-area {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: center;
-      padding: 32px 20px;
-      gap: 16px;
+      padding: 28px 20px;
+      gap: 12px;
+      background: #e9ecf2;
     }
     .preview-label {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #6b7280;
+      letter-spacing: 0.08em;
+      color: #292F7A;
     }
     .card {
       background: #ffffff;
       width: 100%;
       max-width: 360px;
-      border-radius: 20px;
+      border-radius: 6px;
       overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 14px 36px rgba(41, 47, 122, 0.16);
     }
     .header {
       position: relative;
-      height: 410px;
+      height: 360px;
       background: #f4f4f4;
       overflow: hidden;
     }
@@ -251,33 +375,34 @@
       bottom: -1px;
       left: 0;
       width: 100%;
-      height: 85px;
+      height: 75px;
       display: block;
     }
     .logo-wrap {
       display: flex;
       justify-content: flex-end;
       padding: 0 24px;
-      margin-top: -32px;
+      margin-top: -28px;
+      min-height: 50px;
       position: relative;
       z-index: 2;
     }
-    .logo-wrap img { height: 54px; object-fit: contain; }
+    .logo-wrap img { height: 50px; object-fit: contain; }
     .info {
-      margin: -10px 24px 22px;
+      margin: -8px 24px 20px;
       padding-left: 14px;
-      border-left: 2px dashed var(--brand-color, #292F7A);
+      border-left: 3px solid var(--brand-color, #292F7A);
       position: relative;
       z-index: 2;
     }
-    .info h1 { font-size: 22px; color: var(--brand-color, #292F7A); font-weight: 700; margin-bottom: 4px; }
-    .info .title { font-size: 14px; font-weight: 600; color: var(--brand-color, #292F7A); margin-bottom: 2px; }
-    .info .company { font-size: 13px; font-style: italic; color: var(--brand-color, #292F7A); }
-    .links { padding: 0 24px 22px; display: flex; flex-direction: column; gap: 14px; }
-    .link-item { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--brand-color, #292F7A); }
+    .info h1 { font-size: 21px; color: var(--brand-color, #292F7A); font-weight: 800; margin-bottom: 3px; }
+    .info .title { font-size: 13px; font-weight: 700; color: var(--brand-color, #292F7A); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .info .company { font-size: 12px; font-style: italic; color: var(--brand-color, #292F7A); }
+    .links { padding: 0 24px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .link-item { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--brand-color, #292F7A); }
     .icon {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: var(--brand-color, #292F7A);
       display: flex;
@@ -285,36 +410,80 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .icon svg { width: 20px; height: 20px; fill: #ffffff; }
-    .link-text .main { display: block; font-size: 14px; font-weight: 500; color: var(--brand-color, #292F7A); word-break: break-all; }
-    .link-text .sub { display: block; font-size: 11px; color: var(--brand-color, #292F7A); opacity: 0.8; }
+    .icon svg { width: 18px; height: 18px; fill: #ffffff; }
+    .link-text .main { display: block; font-size: 13px; font-weight: 600; color: var(--brand-color, #292F7A); word-break: break-all; }
+    .link-text .sub { display: block; font-size: 10px; color: var(--brand-color, #292F7A); opacity: 0.8; text-transform: uppercase; }
     .save-btn {
       display: block;
       width: calc(100% - 48px);
-      margin: 4px 24px 24px;
+      margin: 4px 24px 18px;
       padding: 13px;
       border: none;
-      border-radius: 12px;
+      border-radius: 4px;
       background: var(--brand-color, #292F7A);
       color: #ffffff;
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       text-align: center;
       cursor: pointer;
+    }
+    /* Mini Carousel inside Card */
+    .card-carousel {
+      position: relative;
+      width: 100%;
+      height: 150px;
+      background: #1a1e4f;
+      overflow: hidden;
+    }
+    .card-carousel img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+    }
+    .card-carousel img.active { opacity: 1; }
+    .card-carousel-caption {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+      z-index: 2;
     }
   </style>
 </head>
 <body>
 
-<!-- 1. HOME / START SCREEN -->
+<!-- 1. HOME / START SCREEN WITH GLF CAROUSEL -->
 <section class="home-screen" id="homeScreen">
+  <div class="hero-carousel" id="heroCarousel">
+    <img src="carousel/1.avif" class="active" alt="GLF Project 1">
+    <img src="carousel/2.jpg" alt="GLF Project 2">
+    <img src="carousel/3.jpg" alt="GLF Project 3">
+    <img src="carousel/4.jpg" alt="GLF Project 4">
+    <img src="carousel/5.jpg" alt="GLF Project 5">
+    <img src="carousel/6.jpg" alt="GLF Project 6">
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-dots" id="heroDots"></div>
+
   <div class="home-box">
+    <img class="home-logo" src="glf-logo.png" alt="GLF Facade Specialists" onerror="this.style.display='none'">
     <h1>GLF Digital Card Studio</h1>
-    <p>Choose whether you want to create a new vCard or edit an existing one from the GitHub repository.</p>
+    <p>Create a new digital business card or edit an existing team member's vCard directly on GitHub.</p>
 
     <div class="home-actions">
       <button class="btn btn-primary" onclick="startNewCard()">Create New vCard</button>
-      <button class="btn btn-secondary" onclick="showExistingList()">Edit Existing vCard</button>
+      <button class="btn btn-outline" onclick="showExistingList()">Edit Existing vCard</button>
     </div>
 
     <div class="repo-list-wrap" id="repoListWrap">
@@ -334,27 +503,39 @@
     <aside class="sidebar">
       <div class="top-bar">
         <h2>GLF Card Studio</h2>
-        <button class="btn btn-secondary btn-sm" onclick="goHome()">← Back</button>
+        <button class="btn btn-outline btn-sm" onclick="goHome()">← Home</button>
       </div>
       <div>
-        <span class="mode-badge" id="modeBadge">New vCard</span>
+        <span class="mode-badge" id="modeBadge">Mode: Create New vCard</span>
       </div>
 
       <div class="section-title">1. Card Details</div>
       <div class="file-row">
         <div class="field">
           <label>Profile Photo</label>
-          <input type="file" id="inPhoto" accept="image/*">
+          <div class="file-control">
+            <input type="file" id="inPhoto" accept="image/*">
+            <button type="button" class="btn btn-danger" onclick="removePhoto()">Remove</button>
+          </div>
         </div>
         <div class="field">
           <label>Company Logo</label>
-          <input type="file" id="inLogo" accept="image/*">
+          <div class="file-control">
+            <input type="file" id="inLogo" accept="image/*">
+            <button type="button" class="btn btn-danger" onclick="removeLogo()">Remove</button>
+          </div>
         </div>
       </div>
 
-      <div class="field">
-        <label>Full Name</label>
-        <input type="text" id="inName" placeholder="e.g. John Doe">
+      <div class="row-2">
+        <div class="field">
+          <label>First Name</label>
+          <input type="text" id="inFirstName" placeholder="e.g. John">
+        </div>
+        <div class="field">
+          <label>Last Name</label>
+          <input type="text" id="inLastName" placeholder="e.g. Doe">
+        </div>
       </div>
       <div class="field">
         <label>Job Title</label>
@@ -402,35 +583,38 @@
         <input type="text" id="inSlug" placeholder="e.g. john-doe">
       </div>
       <div class="field">
-        <label>GitHub Token (saved only in your browser)</label>
+        <label>GitHub Token</label>
         <input type="password" id="inToken" placeholder="github_pat_...">
       </div>
       <div class="btn-group">
         <button class="btn btn-success" id="btnPublish" onclick="publishToGitHub()">Save & Create on GitHub</button>
         <div id="statusMsg" class="status-msg"></div>
         <div class="row-2">
-          <button class="btn btn-secondary" onclick="downloadHTML()">Download HTML</button>
-          <button class="btn btn-secondary" onclick="downloadVCard()">Download .vcf</button>
+          <button class="btn btn-outline" onclick="downloadHTML()">Download HTML</button>
+          <button class="btn btn-outline" onclick="downloadVCard()">Download .vcf</button>
         </div>
       </div>
 
       <hr class="divider">
 
-      <div class="section-title">3. Branded QR Code</div>
+      <div class="section-title">3. Branded QR Code (Blur / 5s Idle)</div>
       <div class="field">
         <label>QR Code URL</label>
         <input type="url" id="inQrUrl" value="https://grmin01.github.io/glf-cards-magda/">
       </div>
       <div class="qr-box">
         <canvas id="qrCanvas" width="600" height="600"></canvas>
-        <div class="row-2" style="width:100%">
-          <button class="btn btn-primary" onclick="generateBrandedQR()">Refresh QR</button>
-          <button class="btn btn-secondary" onclick="downloadQR()">Download PNG</button>
+        <div style="font-size:10px; font-weight:700; text-transform:uppercase; color:#6b7280; align-self:flex-start;">Download QR Code as:</div>
+        <div class="row-4" style="width:100%">
+          <button class="btn btn-primary btn-xs" onclick="downloadQR('png')">PNG</button>
+          <button class="btn btn-outline btn-xs" onclick="downloadQR('jpg')">JPG</button>
+          <button class="btn btn-outline btn-xs" onclick="downloadQR('webp')">WEBP</button>
+          <button class="btn btn-outline btn-xs" onclick="downloadQR('pdf')">PDF</button>
         </div>
       </div>
     </aside>
 
-    <!-- RIGHT PREVIEW -->
+    <!-- RIGHT STATIC PREVIEW -->
     <main class="preview-area">
       <span class="preview-label">Live Preview</span>
       <div class="card" id="cardRoot">
@@ -475,6 +659,16 @@
           </a>
         </div>
         <button class="save-btn" onclick="downloadVCard()">Save Contact</button>
+
+        <div class="card-carousel" id="prevCarousel">
+          <img src="carousel/1.avif" class="active" alt="GLF Project 1">
+          <img src="carousel/2.jpg" alt="GLF Project 2">
+          <img src="carousel/3.jpg" alt="GLF Project 3">
+          <img src="carousel/4.jpg" alt="GLF Project 4">
+          <img src="carousel/5.jpg" alt="GLF Project 5">
+          <img src="carousel/6.jpg" alt="GLF Project 6">
+          <div class="card-carousel-caption">GLF Facade Specialists</div>
+        </div>
       </div>
     </main>
   </div>
@@ -484,15 +678,49 @@
   const GH_OWNER = "Grmin01";
   const GH_REPO = "glf-cards-magda";
   const TOKEN_KEY = "glf_gh_token";
+  const DEFAULT_GH_TOKEN = "";
+  const CAROUSEL_FILES = ["1.avif", "2.jpg", "3.jpg", "4.jpg", "5.jpg", "6.jpg"];
+
+  // Init Home & Preview Carousels
+  function startCarousel(containerId, dotsId, intervalMs) {
+    const imgs = document.querySelectorAll(`#${containerId} img`);
+    if (!imgs.length) return;
+    const dotsWrap = dotsId ? document.getElementById(dotsId) : null;
+    let idx = 0;
+
+    if (dotsWrap) {
+      dotsWrap.innerHTML = Array.from(imgs).map((_, i) =>
+        `<span class="hero-dot ${i === 0 ? "active" : ""}" data-i="${i}"></span>`
+      ).join("");
+      dotsWrap.querySelectorAll(".hero-dot").forEach(dot => {
+        dot.addEventListener("click", () => goTo(Number(dot.dataset.i)));
+      });
+    }
+
+    function goTo(n) {
+      imgs[idx].classList.remove("active");
+      if (dotsWrap) dotsWrap.children[idx].classList.remove("active");
+      idx = (n + imgs.length) % imgs.length;
+      imgs[idx].classList.add("active");
+      if (dotsWrap) dotsWrap.children[idx].classList.add("active");
+    }
+
+    setInterval(() => goTo(idx + 1), intervalMs);
+  }
+  startCarousel("heroCarousel", "heroDots", 4500);
+  startCarousel("prevCarousel", null, 3800);
 
   let isEditMode = false;
   let currentSha = null;
   let repoFolders = [];
   let photoDataUrl = "magda.jpg";
   let logoDataUrl = "glf-logo.png";
+  let idleTimer = null;
+  let hasPendingUpdate = false;
 
   const els = {
-    name: document.getElementById("inName"),
+    firstName: document.getElementById("inFirstName"),
+    lastName: document.getElementById("inLastName"),
     title: document.getElementById("inTitle"),
     company: document.getElementById("inCompany"),
     mobile: document.getElementById("inMobile"),
@@ -507,9 +735,12 @@
     qrUrl: document.getElementById("inQrUrl")
   };
 
-  els.token.value = localStorage.getItem(TOKEN_KEY) || "";
+  els.token.value = localStorage.getItem(TOKEN_KEY) || DEFAULT_GH_TOKEN;
   els.token.addEventListener("input", () => localStorage.setItem(TOKEN_KEY, els.token.value.trim()));
 
+  function getFullName() {
+    return [els.firstName.value.trim(), els.lastName.value.trim()].filter(Boolean).join(" ");
+  }
   function cleanPhone(p) { return (p || "").replace(/[^+\d]/g, ""); }
   function shortUrl(u) { return (u || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""); }
   function shortLinkedin(u) {
@@ -525,13 +756,50 @@
     el.className = "status-msg " + cls;
   }
 
-  // Navigation
+  function flushPendingUpdate() {
+    clearTimeout(idleTimer);
+    idleTimer = null;
+    if (!hasPendingUpdate) return;
+    hasPendingUpdate = false;
+    updatePreview();
+    generateBrandedQR();
+  }
+  function markFieldDirty(shouldUpdateQR = false) {
+    hasPendingUpdate = true;
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      hasPendingUpdate = false;
+      updatePreview();
+      if (shouldUpdateQR) generateBrandedQR();
+      idleTimer = null;
+    }, 5000);
+  }
+
+  function removePhoto() {
+    photoDataUrl = "";
+    document.getElementById("inPhoto").value = "";
+    const img = document.getElementById("prevPhoto");
+    img.src = "";
+    img.style.display = "none";
+  }
+  function removeLogo() {
+    logoDataUrl = "";
+    document.getElementById("inLogo").value = "";
+    const img = document.getElementById("prevLogo");
+    img.src = "";
+    img.style.display = "none";
+    generateBrandedQR();
+  }
+
   function goHome() {
+    clearTimeout(idleTimer);
     document.getElementById("editorScreen").style.display = "none";
     document.getElementById("homeScreen").style.display = "flex";
     setStatus("", "", "statusMsg");
   }
   function openEditor() {
+    hasPendingUpdate = false;
+    clearTimeout(idleTimer);
     document.getElementById("homeScreen").style.display = "none";
     document.getElementById("editorScreen").style.display = "block";
     updatePreview();
@@ -541,7 +809,8 @@
   function startNewCard() {
     isEditMode = false;
     currentSha = null;
-    els.name.value = "";
+    els.firstName.value = "";
+    els.lastName.value = "";
     els.title.value = "";
     els.company.value = "Gunn Lennon Fabrications Ltd.";
     els.mobile.value = "";
@@ -556,8 +825,10 @@
     els.qrUrl.value = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/`;
     photoDataUrl = "magda.jpg";
     logoDataUrl = "glf-logo.png";
-    document.getElementById("prevPhoto").src = photoDataUrl;
-    document.getElementById("prevLogo").src = logoDataUrl;
+    const pImg = document.getElementById("prevPhoto");
+    const lImg = document.getElementById("prevLogo");
+    pImg.src = photoDataUrl; pImg.style.display = "block";
+    lImg.src = logoDataUrl; lImg.style.display = "block";
     document.getElementById("modeBadge").textContent = "Mode: Create New vCard";
     document.getElementById("btnPublish").textContent = "Save & Create on GitHub";
     openEditor();
@@ -573,7 +844,9 @@
       const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/`);
       if (!res.ok) throw new Error("Could not read repository contents.");
       const data = await res.json();
-      repoFolders = data.filter(item => item.type === "dir").map(item => item.name);
+      repoFolders = data
+        .filter(item => item.type === "dir" && item.name.toLowerCase() !== "carousel")
+        .map(item => item.name);
       filterRepoList();
     } catch (err) {
       listEl.innerHTML = "";
@@ -584,17 +857,66 @@
   function filterRepoList() {
     const q = (document.getElementById("repoSearch").value || "").toLowerCase().trim();
     const listEl = document.getElementById("repoList");
-    const filtered = repoFolders.filter(name => name.toLowerCase().includes(q));
+    const filtered = repoFolders
+      .filter(name => name.toLowerCase() !== "carousel")
+      .filter(name => name.toLowerCase().includes(q));
     if (!filtered.length) {
       listEl.innerHTML = `<div style="font-size:12px;color:#6b7280;text-align:center;">No existing vCards found.</div>`;
       return;
     }
     listEl.innerHTML = filtered.map(folder => `
-      <div class="repo-item" onclick="loadExistingCard('${folder}')">
+      <div class="repo-item">
         <span>${folder}</span>
-        <span class="sub">Edit →</span>
+        <div class="repo-item-actions">
+          <button class="btn-edit-sm" onclick="loadExistingCard('${folder}')">Edit</button>
+          <button class="btn-del-sm" onclick="deleteExistingCard('${folder}')">Delete</button>
+        </div>
       </div>
     `).join("");
+  }
+
+  async function deleteExistingCard(folder) {
+    const token = (els.token.value || localStorage.getItem(TOKEN_KEY) || DEFAULT_GH_TOKEN).trim();
+    if (!token) return setStatus("GitHub Token is required to delete.", "status-err", "homeStatus");
+
+    const ok = confirm(`Are you sure you want to permanently delete "${folder}"? This will remove the card and its link.`);
+    if (!ok) return;
+
+    setStatus(`Deleting "${folder}"...`, "status-info", "homeStatus");
+    const headers = {
+      "Authorization": `Bearer ${token}`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+
+    try {
+      const dirRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${folder}`, { headers });
+      if (!dirRes.ok) throw new Error(`Could not read folder /${folder}/`);
+      const items = await dirRes.json();
+      const files = Array.isArray(items) ? items : [items];
+
+      for (const file of files) {
+        if (file.type !== "file") continue;
+        const delRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${file.path}`, {
+          method: "DELETE",
+          headers,
+          body: JSON.stringify({
+            message: `Delete card file ${file.path}`,
+            sha: file.sha
+          })
+        });
+        if (!delRes.ok) {
+          const err = await delRes.json();
+          throw new Error(err.message || `Failed to delete ${file.path}`);
+        }
+      }
+
+      repoFolders = repoFolders.filter(name => name !== folder);
+      filterRepoList();
+      setStatus(`"${folder}" deleted successfully from GitHub.`, "status-ok", "homeStatus");
+    } catch (err) {
+      setStatus("Error deleting: " + err.message, "status-err", "homeStatus");
+    }
   }
 
   function base64ToUtf8(b64) {
@@ -618,7 +940,11 @@
       const parser = new DOMParser();
       const doc = parser.parseFromString(htmlText, "text/html");
 
-      els.name.value = doc.querySelector(".info h1")?.textContent.trim() || "";
+      const loadedName = doc.querySelector(".info h1")?.textContent.trim() || "";
+      const nameParts = loadedName.split(/\s+/).filter(Boolean);
+      els.firstName.value = nameParts[0] || "";
+      els.lastName.value = nameParts.slice(1).join(" ");
+
       els.title.value = doc.querySelector(".info .title")?.textContent.trim() || "";
       els.company.value = doc.querySelector(".info .company")?.textContent.trim() || "";
 
@@ -639,14 +965,18 @@
       els.color.value = /^#[0-9A-Fa-f]{6}$/.test(loadedColor) ? loadedColor : "#292F7A";
       els.colorHex.value = els.color.value.toUpperCase();
 
-      const photoSrc = doc.querySelector("img.photo")?.getAttribute("src");
-      const logoSrc = doc.querySelector(".logo-wrap img")?.getAttribute("src");
-      if (photoSrc) { photoDataUrl = photoSrc; document.getElementById("prevPhoto").src = photoSrc; }
-      if (logoSrc) { logoDataUrl = logoSrc; document.getElementById("prevLogo").src = logoSrc; }
+      const photoSrc = doc.querySelector("img.photo")?.getAttribute("src") || "";
+      const logoSrc = doc.querySelector(".logo-wrap img")?.getAttribute("src") || "";
+      photoDataUrl = photoSrc;
+      logoDataUrl = logoSrc;
+      const pImg = document.getElementById("prevPhoto");
+      const lImg = document.getElementById("prevLogo");
+      pImg.src = photoSrc; pImg.style.display = photoSrc ? "block" : "none";
+      lImg.src = logoSrc; lImg.style.display = logoSrc ? "block" : "none";
 
       isEditMode = true;
       els.slug.value = folder;
-      els.slug.disabled = true; // Locks folder name so it overwrites the existing card
+      els.slug.disabled = true;
       els.qrUrl.value = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/${folder}/`;
       document.getElementById("modeBadge").textContent = `Mode: Editing /${folder}/`;
       document.getElementById("btnPublish").textContent = "Save & Overwrite on GitHub";
@@ -657,9 +987,9 @@
     }
   }
 
-  // Preview sync
   function updatePreview() {
-    document.getElementById("prevName").textContent = els.name.value || "Full Name";
+    const fullName = getFullName();
+    document.getElementById("prevName").textContent = fullName || "Full Name";
     document.getElementById("prevTitle").textContent = els.title.value || "Job Title";
     document.getElementById("prevCompany").textContent = els.company.value || "Company";
     document.getElementById("prevMobile").textContent = els.mobile.value || "+353 ...";
@@ -678,17 +1008,23 @@
     document.getElementById("wavePath").setAttribute("fill", c);
   }
 
-  Object.values(els).forEach(input => input.addEventListener("input", () => {
-    if (input === els.color) els.colorHex.value = els.color.value.toUpperCase();
-    if (input === els.colorHex && /^#[0-9A-Fa-f]{6}$/.test(els.colorHex.value)) {
-      els.color.value = els.colorHex.value;
-    }
-    if (input === els.slug && !isEditMode) {
-      const slug = sanitizeSlug(els.slug.value);
-      els.qrUrl.value = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/${slug ? slug + "/" : ""}`;
-    }
-    updatePreview();
-  }));
+  const qrAffectingFields = new Set([els.firstName, els.lastName, els.color, els.colorHex, els.slug, els.qrUrl]);
+
+  Object.values(els).forEach(input => {
+    input.addEventListener("input", () => {
+      if (input === els.color) els.colorHex.value = els.color.value.toUpperCase();
+      if (input === els.colorHex && /^#[0-9A-Fa-f]{6}$/.test(els.colorHex.value)) {
+        els.color.value = els.colorHex.value;
+      }
+      if (input === els.slug && !isEditMode) {
+        const slug = sanitizeSlug(els.slug.value);
+        els.qrUrl.value = `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/${slug ? slug + "/" : ""}`;
+      }
+      markFieldDirty(qrAffectingFields.has(input));
+    });
+    input.addEventListener("blur", () => flushPendingUpdate());
+    input.addEventListener("change", () => flushPendingUpdate());
+  });
 
   function handleFile(inputId, cb) {
     document.getElementById(inputId).addEventListener("change", (e) => {
@@ -699,19 +1035,27 @@
       reader.readAsDataURL(file);
     });
   }
-  handleFile("inPhoto", (url) => { photoDataUrl = url; document.getElementById("prevPhoto").src = url; });
-  handleFile("inLogo", (url) => { logoDataUrl = url; document.getElementById("prevLogo").src = url; generateBrandedQR(); });
+  handleFile("inPhoto", (url) => {
+    photoDataUrl = url;
+    const pImg = document.getElementById("prevPhoto");
+    pImg.src = url; pImg.style.display = "block";
+  });
+  handleFile("inLogo", (url) => {
+    logoDataUrl = url;
+    const lImg = document.getElementById("prevLogo");
+    lImg.src = url; lImg.style.display = "block";
+    generateBrandedQR();
+  });
 
-  // Build vCard & HTML
   function buildVCard() {
-    const parts = els.name.value.trim().split(/\s+/);
-    const first = parts[0] || "";
-    const last = parts.slice(1).join(" ");
+    const first = els.firstName.value.trim();
+    const last = els.lastName.value.trim();
+    const full = getFullName();
     return [
       "BEGIN:VCARD",
       "VERSION:3.0",
       `N:${last};${first};;;`,
-      `FN:${els.name.value}`,
+      `FN:${full}`,
       `ORG:${els.company.value}`,
       `TITLE:${els.title.value}`,
       `TEL;TYPE=CELL,VOICE:${cleanPhone(els.mobile.value)}`,
@@ -725,47 +1069,58 @@
 
   function buildFinalHTML() {
     const c = els.color.value;
+    const fullName = getFullName();
     const vcardStr = JSON.stringify(buildVCard());
+    const photoTag = photoDataUrl ? `<img class="photo" src="${photoDataUrl}" alt="${fullName}">` : "";
+    const logoTag = logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo">` : "";
+    const carouselImgs = CAROUSEL_FILES.map((f, i) =>
+      `<img src="../carousel/${f}" class="${i === 0 ? "active" : ""}" alt="GLF Project ${i + 1}">`
+    ).join("");
+
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${els.name.value} — ${els.company.value}</title>
+<title>${fullName} — ${els.company.value}</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #eef1f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-.card { background: #fff; width: 100%; max-width: 360px; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.12); }
-.header { position: relative; height: 410px; background: #f4f4f4; overflow: hidden; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #e9ecf2; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+.card { background: #fff; width: 100%; max-width: 360px; border-radius: 6px; overflow: hidden; box-shadow: 0 14px 36px rgba(41,47,122,0.16); }
+.header { position: relative; height: 370px; background: #f4f4f4; overflow: hidden; }
 .header img.photo { width: 100%; height: 100%; object-fit: cover; object-position: center 10%; filter: grayscale(100%); display: block; }
-.wave { position: absolute; bottom: -1px; left: 0; width: 100%; height: 85px; display: block; }
-.logo-wrap { display: flex; justify-content: flex-end; padding: 0 24px; margin-top: -32px; position: relative; z-index: 2; }
-.logo-wrap img { height: 54px; object-fit: contain; }
-.info { margin: -10px 24px 22px; padding-left: 14px; border-left: 2px dashed ${c}; position: relative; z-index: 2; }
-.info h1 { font-size: 22px; color: ${c}; font-weight: 700; margin-bottom: 4px; }
-.info .title { font-size: 14px; font-weight: 600; color: ${c}; margin-bottom: 2px; }
-.info .company { font-size: 13px; font-style: italic; color: ${c}; }
-.links { padding: 0 24px 22px; display: flex; flex-direction: column; gap: 14px; }
-.link-item { display: flex; align-items: center; gap: 14px; text-decoration: none; color: ${c}; }
-.icon { width: 38px; height: 38px; border-radius: 50%; background: ${c}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.icon svg { width: 20px; height: 20px; fill: #fff; }
-.link-text .main { display: block; font-size: 14px; font-weight: 500; color: ${c}; word-break: break-all; }
-.link-text .sub { display: block; font-size: 11px; color: ${c}; opacity: 0.8; }
-.save-btn { display: block; width: calc(100% - 48px); margin: 4px 24px 24px; padding: 13px; border: none; border-radius: 12px; background: ${c}; color: #fff; font-size: 15px; font-weight: 600; text-align: center; cursor: pointer; }
+.wave { position: absolute; bottom: -1px; left: 0; width: 100%; height: 75px; display: block; }
+.logo-wrap { display: flex; justify-content: flex-end; padding: 0 24px; margin-top: -28px; min-height: 50px; position: relative; z-index: 2; }
+.logo-wrap img { height: 50px; object-fit: contain; }
+.info { margin: -8px 24px 20px; padding-left: 14px; border-left: 3px solid ${c}; position: relative; z-index: 2; }
+.info h1 { font-size: 21px; color: ${c}; font-weight: 800; margin-bottom: 3px; }
+.info .title { font-size: 13px; font-weight: 700; color: ${c}; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.03em; }
+.info .company { font-size: 12px; font-style: italic; color: ${c}; }
+.links { padding: 0 24px 18px; display: flex; flex-direction: column; gap: 12px; }
+.link-item { display: flex; align-items: center; gap: 12px; text-decoration: none; color: ${c}; }
+.icon { width: 34px; height: 34px; border-radius: 50%; background: ${c}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.icon svg { width: 18px; height: 18px; fill: #fff; }
+.link-text .main { display: block; font-size: 13px; font-weight: 600; color: ${c}; word-break: break-all; }
+.link-text .sub { display: block; font-size: 10px; color: ${c}; opacity: 0.8; text-transform: uppercase; }
+.save-btn { display: block; width: calc(100% - 48px); margin: 4px 24px 18px; padding: 13px; border: none; border-radius: 4px; background: ${c}; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; cursor: pointer; }
+.card-carousel { position: relative; width: 100%; height: 155px; background: #1a1e4f; overflow: hidden; }
+.card-carousel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s ease-in-out; }
+.card-carousel img.active { opacity: 1; }
+.card-carousel-caption { position: absolute; bottom: 8px; left: 12px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.7); z-index: 2; }
 </style>
 </head>
 <body>
 <div class="card">
   <div class="header">
-    <img class="photo" src="${photoDataUrl}" alt="${els.name.value}">
+    ${photoTag}
     <svg class="wave" viewBox="0 0 500 120" preserveAspectRatio="none">
       <path d="M0,18 C110,115 215,92 310,42 C385,4 445,-2 500,12 L500,120 L0,120 Z" fill="${c}"/>
       <path d="M0,40 C110,130 215,108 310,58 C385,20 445,14 500,26 L500,120 L0,120 Z" fill="#ffffff"/>
     </svg>
   </div>
-  <div class="logo-wrap"><img src="${logoDataUrl}" alt="Logo"></div>
+  <div class="logo-wrap">${logoTag}</div>
   <div class="info">
-    <h1>${els.name.value}</h1>
+    <h1>${fullName}</h1>
     <div class="title">${els.title.value}</div>
     <div class="company">${els.company.value}</div>
   </div>
@@ -777,6 +1132,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
     <a class="link-item" href="${els.linkedin.value}" target="_blank"><div class="icon"><svg viewBox="0 0 24 24"><path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z"/></svg></div><div class="link-text"><span class="main">${shortLinkedin(els.linkedin.value)}</span></div></a>
   </div>
   <button class="save-btn" onclick="saveVCard()">Save Contact</button>
+  <div class="card-carousel" id="cCarousel">
+    ${carouselImgs}
+    <div class="card-carousel-caption">GLF Facade Specialists</div>
+  </div>
 </div>
 <script>
 function saveVCard() {
@@ -784,30 +1143,41 @@ function saveVCard() {
   const b = new Blob([v], { type: "text/vcard;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(b);
-  a.download = "${els.name.value.replace(/\s+/g, "_")}.vcf";
+  a.download = "${(fullName || "contact").replace(/\s+/g, "_")}.vcf";
   a.click();
 }
+const cImgs = document.querySelectorAll("#cCarousel img");
+let cIdx = 0;
+setInterval(() => {
+  cImgs[cIdx].classList.remove("active");
+  cIdx = (cIdx + 1) % cImgs.length;
+  cImgs[cIdx].classList.add("active");
+}, 3800);
 <\/script>
 </body>
 </html>`;
   }
 
   function downloadHTML() {
+    flushPendingUpdate();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([buildFinalHTML()], { type: "text/html;charset=utf-8" }));
     a.download = "index.html";
     a.click();
   }
   function downloadVCard() {
+    flushPendingUpdate();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([buildVCard()], { type: "text/vcard;charset=utf-8" }));
-    a.download = (els.name.value || "contact").replace(/\s+/g, "_") + ".vcf";
+    a.download = (getFullName() || "contact").replace(/\s+/g, "_") + ".vcf";
     a.click();
   }
 
   async function publishToGitHub() {
+    flushPendingUpdate();
     const token = els.token.value.trim();
     const slug = sanitizeSlug(els.slug.value);
+    const fullName = getFullName();
     if (!token) return setStatus("Please paste your GitHub Token first.", "status-err");
     if (!slug) return setStatus("Please enter a folder name (e.g. john-doe).", "status-err");
 
@@ -835,8 +1205,8 @@ function saveVCard() {
 
       const body = {
         message: isEditMode
-          ? `Update existing card for ${els.name.value}`
-          : `Create new card for ${els.name.value}`,
+          ? `Update existing card for ${fullName}`
+          : `Create new card for ${fullName}`,
         content: utf8ToBase64(buildFinalHTML())
       };
       if (sha) body.sha = sha;
@@ -870,7 +1240,6 @@ function saveVCard() {
     }
   }
 
-  // Branded QR Code
   function generateBrandedQR() {
     const canvas = document.getElementById("qrCanvas");
     const ctx = canvas.getContext("2d");
@@ -878,7 +1247,7 @@ function saveVCard() {
     const tempDiv = document.createElement("div");
 
     new QRCode(tempDiv, {
-      text: els.qrUrl.value.trim(),
+      text: els.qrUrl.value.trim() || `https://${GH_OWNER.toLowerCase()}.github.io/${GH_REPO}/`,
       width: size,
       height: size,
       colorDark: els.color.value,
@@ -897,12 +1266,15 @@ function saveVCard() {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(boxX, boxY, boxW, boxH);
 
+      const labelText = getFullName() || "GLF";
       const drawText = () => {
         ctx.fillStyle = els.color.value;
         ctx.textAlign = "center";
         ctx.font = "600 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-        ctx.fillText(els.name.value || "GLF", size / 2, boxY + boxH - 18);
+        ctx.fillText(labelText, size / 2, boxY + (logoDataUrl ? boxH - 18 : boxH / 2 + 8));
       };
+
+      if (!logoDataUrl) { drawText(); return; }
 
       const logo = new Image();
       logo.crossOrigin = "anonymous";
@@ -914,14 +1286,26 @@ function saveVCard() {
       };
       logo.onerror = drawText;
       logo.src = logoDataUrl;
-    }, 100);
+    }, 80);
   }
 
-  function downloadQR() {
+  function downloadQR(format) {
+    flushPendingUpdate();
     const canvas = document.getElementById("qrCanvas");
+    const baseName = (getFullName() || "GLF").replace(/\s+/g, "_") + "_QR";
+
+    if (format === "pdf") {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", 55, 50, 100, 100);
+      pdf.save(baseName + ".pdf");
+      return;
+    }
+
+    const mimeMap = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
     const a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
-    a.download = (els.name.value || "GLF").replace(/\s+/g, "_") + "_QR.png";
+    a.href = canvas.toDataURL(mimeMap[format] || "image/png", 0.95);
+    a.download = `${baseName}.${format}`;
     a.click();
   }
 </script>
