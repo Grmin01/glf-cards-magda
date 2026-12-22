@@ -207,19 +207,41 @@
     .btn-secondary { background: #e5e7eb; color: #1f2937; border-color: #d1d5db; }
     .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; padding: 6px 8px; font-size: 10px; width: auto; white-space: nowrap; }
     .btn-sm { padding: 7px 12px; font-size: 11px; width: auto; }
+    .btn-ok-sm {
+      padding: 7px 10px;
+      font-size: 10px;
+      width: auto;
+      background: #292F7A;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .btn-ok-sm:hover { background: #1e235e; }
     .btn-group { display: flex; flex-direction: column; gap: 8px; }
 
-    /* 2. EDITOR LAYOUT WITH STICKY STATIC PREVIEW */
+    /* 2. EDITOR LAYOUT WITH RESPONSIVE STICKY PREVIEW */
     .editor-screen { display: none; }
     .layout {
       display: grid;
-      grid-template-columns: 420px 1fr;
+      grid-template-columns: minmax(300px, 410px) 1fr;
       align-items: start;
       min-height: 100vh;
     }
-    @media (max-width: 920px) {
+    @media (max-width: 820px) {
       .layout { grid-template-columns: 1fr; }
-      .preview-area { position: static !important; height: auto !important; }
+      .preview-area {
+        position: static !important;
+        height: auto !important;
+        padding: 20px 16px !important;
+      }
+      .preview-scale-wrap {
+        transform: none !important;
+        height: auto !important;
+      }
     }
     .sidebar {
       background: #ffffff;
@@ -303,8 +325,35 @@
       gap: 8px;
     }
     .file-control input[type="file"] { font-size: 11px; width: 100%; }
-    .color-row { display: flex; align-items: center; gap: 10px; }
-    .color-row input[type="color"] { width: 40px; height: 32px; border: none; background: none; cursor: pointer; }
+    .file-name {
+      font-size: 11px;
+      color: #475569;
+      background: #eef2ff;
+      padding: 3px 6px;
+      border-radius: 3px;
+      word-break: break-all;
+    }
+
+    /* Color picker + OK + 7 swatches */
+    .color-row { display: flex; align-items: center; gap: 6px; }
+    .color-row input[type="color"] { width: 34px; height: 32px; border: none; background: none; cursor: pointer; flex-shrink: 0; }
+    .color-row input[type="text"] { width: 100%; padding: 7px 6px; font-size: 12px; }
+    .color-swatches {
+      display: flex;
+      gap: 5px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .swatch {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .swatch:hover { transform: scale(1.18); }
+
     .divider { border: none; border-top: 1px solid #e5e7eb; margin: 4px 0; }
     .status-msg {
       font-size: 12px;
@@ -363,18 +412,18 @@
     .qr-loading span { font-size: 12px; font-weight: 700; color: #292F7A; }
     .qr-loading small { font-size: 11px; color: #64748b; }
 
-    /* Sticky Static Preview Area */
+    /* Sticky Responsive Preview Area */
     .preview-area {
       position: sticky;
       top: 0;
       height: 100vh;
-      overflow-y: auto;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
+      justify-content: center;
       align-items: center;
-      padding: 28px 20px;
-      gap: 12px;
+      padding: 16px;
+      gap: 10px;
       background: #e9ecf2;
     }
     .preview-label {
@@ -384,10 +433,14 @@
       letter-spacing: 0.08em;
       color: #292F7A;
     }
+    .preview-scale-wrap {
+      transform-origin: top center;
+      transition: transform 0.15s ease-out;
+    }
     .card {
       background: #ffffff;
-      width: 100%;
-      max-width: 360px;
+      width: 360px;
+      max-width: 100%;
       border-radius: 6px;
       overflow: hidden;
       box-shadow: 0 14px 36px rgba(41, 47, 122, 0.16);
@@ -555,6 +608,7 @@
             <input type="file" id="inPhoto" accept="image/*">
             <button type="button" class="btn btn-danger" onclick="removePhoto()">Remove</button>
           </div>
+          <span class="file-name" id="photoFileName">No file selected</span>
         </div>
         <div class="field">
           <label>Company Logo</label>
@@ -562,6 +616,7 @@
             <input type="file" id="inLogo" accept="image/*">
             <button type="button" class="btn btn-danger" onclick="removeLogo()">Remove</button>
           </div>
+          <span class="file-name" id="logoFileName">glf-logo.png</span>
         </div>
       </div>
 
@@ -605,19 +660,40 @@
         <label>LinkedIn URL</label>
         <input type="url" id="inLinkedin" placeholder="https://www.linkedin.com/in/...">
       </div>
+
       <div class="row-2">
         <div class="field">
           <label>Brand Color</label>
           <div class="color-row">
             <input type="color" id="inColor" value="#292F7A">
-            <input type="text" id="inColorHex" value="#292F7A" style="width: 100%;">
+            <input type="text" id="inColorHex" value="#292F7A">
+            <button type="button" class="btn-ok-sm" onclick="confirmColor('brand')">OK</button>
+          </div>
+          <div class="color-swatches">
+            <span class="swatch" style="background:#292F7A" title="GLF Blue" onclick="pickSwatch('brand','#292F7A')"></span>
+            <span class="swatch" style="background:#111827" title="Dark" onclick="pickSwatch('brand','#111827')"></span>
+            <span class="swatch" style="background:#DC2626" title="Red" onclick="pickSwatch('brand','#DC2626')"></span>
+            <span class="swatch" style="background:#16A34A" title="Green" onclick="pickSwatch('brand','#16A34A')"></span>
+            <span class="swatch" style="background:#2563EB" title="Blue" onclick="pickSwatch('brand','#2563EB')"></span>
+            <span class="swatch" style="background:#D97706" title="Amber" onclick="pickSwatch('brand','#D97706')"></span>
+            <span class="swatch" style="background:#6B7280" title="Grey" onclick="pickSwatch('brand','#6B7280')"></span>
           </div>
         </div>
         <div class="field">
           <label>Text Color</label>
           <div class="color-row">
             <input type="color" id="inTextColor" value="#292F7A">
-            <input type="text" id="inTextColorHex" value="#292F7A" style="width: 100%;">
+            <input type="text" id="inTextColorHex" value="#292F7A">
+            <button type="button" class="btn-ok-sm" onclick="confirmColor('text')">OK</button>
+          </div>
+          <div class="color-swatches">
+            <span class="swatch" style="background:#292F7A" title="GLF Blue" onclick="pickSwatch('text','#292F7A')"></span>
+            <span class="swatch" style="background:#111827" title="Dark" onclick="pickSwatch('text','#111827')"></span>
+            <span class="swatch" style="background:#DC2626" title="Red" onclick="pickSwatch('text','#DC2626')"></span>
+            <span class="swatch" style="background:#16A34A" title="Green" onclick="pickSwatch('text','#16A34A')"></span>
+            <span class="swatch" style="background:#2563EB" title="Blue" onclick="pickSwatch('text','#2563EB')"></span>
+            <span class="swatch" style="background:#D97706" title="Amber" onclick="pickSwatch('text','#D97706')"></span>
+            <span class="swatch" style="background:#6B7280" title="Grey" onclick="pickSwatch('text','#6B7280')"></span>
           </div>
         </div>
       </div>
@@ -670,60 +746,62 @@
       </div>
     </aside>
 
-    <!-- RIGHT STATIC PREVIEW -->
-    <main class="preview-area">
+    <!-- RIGHT RESPONSIVE STATIC PREVIEW -->
+    <main class="preview-area" id="previewArea">
       <span class="preview-label">Live Preview</span>
-      <div class="card" id="cardRoot">
-        <div class="header">
-          <img class="photo" id="prevPhoto" src="" alt="Profile Photo" style="display:none;">
-          <svg class="wave" viewBox="0 0 500 120" preserveAspectRatio="none">
-            <path id="wavePath" d="M0,18 C110,115 215,92 310,42 C385,4 445,-2 500,12 L500,120 L0,120 Z" fill="#292F7A"/>
-            <path d="M0,40 C110,130 215,108 310,58 C385,20 445,14 500,26 L500,120 L0,120 Z" fill="#ffffff"/>
-          </svg>
-        </div>
+      <div class="preview-scale-wrap" id="previewScaleWrap">
+        <div class="card" id="cardRoot">
+          <div class="header">
+            <img class="photo" id="prevPhoto" src="" alt="Profile Photo" style="display:none;">
+            <svg class="wave" viewBox="0 0 500 120" preserveAspectRatio="none">
+              <path id="wavePath" d="M0,18 C110,115 215,92 310,42 C385,4 445,-2 500,12 L500,120 L0,120 Z" fill="#292F7A"/>
+              <path d="M0,40 C110,130 215,108 310,58 C385,20 445,14 500,26 L500,120 L0,120 Z" fill="#ffffff"/>
+            </svg>
+          </div>
 
-        <div class="logo-wrap">
-          <img id="prevLogo" src="glf-logo.png" alt="Company Logo">
-        </div>
+          <div class="logo-wrap">
+            <img id="prevLogo" src="glf-logo.png" alt="Company Logo">
+          </div>
 
-        <div class="info">
-          <h1 id="prevName">Full Name</h1>
-          <div class="title" id="prevTitle">Job Title</div>
-          <div class="company" id="prevCompany">Gunn Lennon Fabrications Ltd.</div>
-        </div>
+          <div class="info">
+            <h1 id="prevName">Full Name</h1>
+            <div class="title" id="prevTitle">Job Title</div>
+            <div class="company" id="prevCompany">Gunn Lennon Fabrications Ltd.</div>
+          </div>
 
-        <div class="links">
-          <a class="link-item" id="prevMobileLink" href="#">
-            <div class="icon"><svg viewBox="0 0 24 24"><path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3zm1 17H7V4h10v14zm-5 3.5c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/></svg></div>
-            <div class="link-text"><span class="main" id="prevMobile">+353 ...</span><span class="sub">mobile</span></div>
-          </a>
-          <a class="link-item" id="prevOfficeLink" href="#">
-            <div class="icon"><svg viewBox="0 0 24 24"><path d="M21 8.5c-1.5-1.9-5-3-9-3s-7.5 1.1-9 3c-.6.8-.5 1.9.1 2.6.5.6 1.3.9 2.1.7l2.1-.5c.7-.2 1.2-.8 1.2-1.6V8.9c1.1-.3 2.3-.4 3.5-.4s2.4.1 3.5.4v.8c0 .7.5 1.4 1.2 1.6l2.1.5c.8.2 1.6-.1 2.1-.7.6-.7.7-1.8.1-2.6zM7.5 11.8L5.2 17c-.4.9.2 2 1.2 2h.6v1h2v-1h6v1h2v-1h.6c1 0 1.6-1.1 1.2-2l-2.3-5.2c-.3-.6-.9-.8-1.5-.8H9c-.6 0-1.2.2-1.5.8zm4.5.9c1.7 0 3 1.3 3 3s-1.3 3-3 3-3-1.3-3-3 1.3-3 3-3zm0 1.2a.5.5 0 100 1 .5.5 0 000-1zm-1.4.8a.5.5 0 100 1 .5.5 0 000-1zm2.8 0a.5.5 0 100 1 .5.5 0 000-1zm-1.8 1.6a.5.5 0 100 1 .5.5 0 000-1zm.8 0a.5.5 0 100 1 .5.5 0 000-1z"/></svg></div>
-            <div class="link-text"><span class="main" id="prevOffice">+353 1 968 5228</span><span class="sub">office</span></div>
-          </a>
-          <a class="link-item" id="prevEmailLink" href="#">
-            <div class="icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
-            <div class="link-text"><span class="main" id="prevEmail">name@glf.ie</span><span class="sub">work</span></div>
-          </a>
-          <a class="link-item" id="prevWebsiteLink" href="https://glffacades.com/" target="_blank">
-            <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div>
-            <div class="link-text"><span class="main" id="prevWebsite">glffacades.com</span></div>
-          </a>
-          <a class="link-item" id="prevLinkedinLink" href="#" target="_blank">
-            <div class="icon"><svg viewBox="0 0 24 24"><path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z"/></svg></div>
-            <div class="link-text"><span class="main" id="prevLinkedin">linkedin-profile</span></div>
-          </a>
-        </div>
-        <button class="save-btn" onclick="downloadVCard()">Save Contact</button>
+          <div class="links">
+            <a class="link-item" id="prevMobileLink" href="#">
+              <div class="icon"><svg viewBox="0 0 24 24"><path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3zm1 17H7V4h10v14zm-5 3.5c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/></svg></div>
+              <div class="link-text"><span class="main" id="prevMobile">+353 ...</span><span class="sub">mobile</span></div>
+            </a>
+            <a class="link-item" id="prevOfficeLink" href="#">
+              <div class="icon"><svg viewBox="0 0 24 24"><path d="M21 8.5c-1.5-1.9-5-3-9-3s-7.5 1.1-9 3c-.6.8-.5 1.9.1 2.6.5.6 1.3.9 2.1.7l2.1-.5c.7-.2 1.2-.8 1.2-1.6V8.9c1.1-.3 2.3-.4 3.5-.4s2.4.1 3.5.4v.8c0 .7.5 1.4 1.2 1.6l2.1.5c.8.2 1.6-.1 2.1-.7.6-.7.7-1.8.1-2.6zM7.5 11.8L5.2 17c-.4.9.2 2 1.2 2h.6v1h2v-1h6v1h2v-1h.6c1 0 1.6-1.1 1.2-2l-2.3-5.2c-.3-.6-.9-.8-1.5-.8H9c-.6 0-1.2.2-1.5.8zm4.5.9c1.7 0 3 1.3 3 3s-1.3 3-3 3-3-1.3-3-3 1.3-3 3-3zm0 1.2a.5.5 0 100 1 .5.5 0 000-1zm-1.4.8a.5.5 0 100 1 .5.5 0 000-1zm2.8 0a.5.5 0 100 1 .5.5 0 000-1zm-1.8 1.6a.5.5 0 100 1 .5.5 0 000-1zm.8 0a.5.5 0 100 1 .5.5 0 000-1z"/></svg></div>
+              <div class="link-text"><span class="main" id="prevOffice">+353 1 968 5228</span><span class="sub">office</span></div>
+            </a>
+            <a class="link-item" id="prevEmailLink" href="#">
+              <div class="icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
+              <div class="link-text"><span class="main" id="prevEmail">name@glf.ie</span><span class="sub">work</span></div>
+            </a>
+            <a class="link-item" id="prevWebsiteLink" href="https://glffacades.com/" target="_blank">
+              <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div>
+              <div class="link-text"><span class="main" id="prevWebsite">glffacades.com</span></div>
+            </a>
+            <a class="link-item" id="prevLinkedinLink" href="#" target="_blank">
+              <div class="icon"><svg viewBox="0 0 24 24"><path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z"/></svg></div>
+              <div class="link-text"><span class="main" id="prevLinkedin">linkedin-profile</span></div>
+            </a>
+          </div>
+          <button class="save-btn" onclick="downloadVCard()">Save Contact</button>
 
-        <div class="card-carousel" id="prevCarousel">
-          <img src="carousel/1.avif" class="active" alt="GLF Project 1">
-          <img src="carousel/2.jpg" alt="GLF Project 2">
-          <img src="carousel/3.jpg" alt="GLF Project 3">
-          <img src="carousel/4.jpg" alt="GLF Project 4">
-          <img src="carousel/5.jpg" alt="GLF Project 5">
-          <img src="carousel/6.jpg" alt="GLF Project 6">
-          <div class="card-carousel-caption">GLF Facade Specialists</div>
+          <div class="card-carousel" id="prevCarousel">
+            <img src="carousel/1.avif" class="active" alt="GLF Project 1">
+            <img src="carousel/2.jpg" alt="GLF Project 2">
+            <img src="carousel/3.jpg" alt="GLF Project 3">
+            <img src="carousel/4.jpg" alt="GLF Project 4">
+            <img src="carousel/5.jpg" alt="GLF Project 5">
+            <img src="carousel/6.jpg" alt="GLF Project 6">
+            <div class="card-carousel-caption">GLF Facade Specialists</div>
+          </div>
         </div>
       </div>
     </main>
@@ -795,6 +873,60 @@
   els.token.value = localStorage.getItem(TOKEN_KEY) || DEFAULT_GH_TOKEN;
   els.token.addEventListener("input", () => localStorage.setItem(TOKEN_KEY, els.token.value.trim()));
 
+  // Responsive Preview Auto-Scale
+  function fitPreviewToScreen() {
+    const area = document.getElementById("previewArea");
+    const wrap = document.getElementById("previewScaleWrap");
+    const card = document.getElementById("cardRoot");
+    if (!area || !wrap || !card) return;
+
+    if (window.innerWidth <= 820) {
+      wrap.style.transform = "none";
+      wrap.style.height = "auto";
+      return;
+    }
+
+    const availW = area.clientWidth - 32;
+    const availH = area.clientHeight - 56;
+    const cardW = card.offsetWidth || 360;
+    const cardH = card.offsetHeight || 820;
+
+    const scale = Math.min(1, availW / cardW, availH / cardH);
+    wrap.style.transform = `scale(${scale})`;
+    wrap.style.height = `${cardH * scale}px`;
+  }
+  window.addEventListener("resize", fitPreviewToScreen);
+  window.addEventListener("load", () => setTimeout(fitPreviewToScreen, 100));
+
+  // Color helpers (OK button + 7 swatches)
+  function pickSwatch(type, hex) {
+    if (type === "brand") {
+      els.color.value = hex;
+      els.colorHex.value = hex.toUpperCase();
+    } else {
+      els.textColor.value = hex;
+      els.textColorHex.value = hex.toUpperCase();
+    }
+    updatePreview();
+  }
+  function confirmColor(type) {
+    if (type === "brand") {
+      if (/^#[0-9A-Fa-f]{6}$/.test(els.colorHex.value)) {
+        els.color.value = els.colorHex.value;
+      }
+      els.color.blur();
+      els.colorHex.blur();
+    } else {
+      if (/^#[0-9A-Fa-f]{6}$/.test(els.textColorHex.value)) {
+        els.textColor.value = els.textColorHex.value;
+      }
+      els.textColor.blur();
+      els.textColorHex.blur();
+    }
+    if (document.activeElement) document.activeElement.blur();
+    updatePreview();
+  }
+
   function getFullName() {
     return [els.firstName.value.trim(), els.lastName.value.trim()].filter(Boolean).join(" ");
   }
@@ -842,6 +974,7 @@
   function removePhoto() {
     photoDataUrl = "";
     document.getElementById("inPhoto").value = "";
+    document.getElementById("photoFileName").textContent = "No file selected";
     const img = document.getElementById("prevPhoto");
     img.src = "";
     img.style.display = "none";
@@ -849,6 +982,7 @@
   function removeLogo() {
     logoDataUrl = "";
     document.getElementById("inLogo").value = "";
+    document.getElementById("logoFileName").textContent = "No file selected";
     const img = document.getElementById("prevLogo");
     img.src = "";
     img.style.display = "none";
@@ -868,6 +1002,7 @@
     document.getElementById("homeScreen").style.display = "none";
     document.getElementById("editorScreen").style.display = "block";
     updatePreview();
+    setTimeout(fitPreviewToScreen, 60);
   }
 
   function startNewCard() {
@@ -891,11 +1026,13 @@
 
     photoDataUrl = "";
     document.getElementById("inPhoto").value = "";
+    document.getElementById("photoFileName").textContent = "No file selected";
     const pImg = document.getElementById("prevPhoto");
     pImg.src = "";
     pImg.style.display = "none";
 
     logoDataUrl = "glf-logo.png";
+    document.getElementById("logoFileName").textContent = "glf-logo.png";
     const lImg = document.getElementById("prevLogo");
     lImg.src = logoDataUrl;
     lImg.style.display = "block";
@@ -999,14 +1136,6 @@
     return btoa(unescape(encodeURIComponent(str)));
   }
 
-  function rgbToHex(colorStr) {
-    if (!colorStr) return null;
-    if (/^#[0-9A-Fa-f]{6}$/.test(colorStr)) return colorStr.toUpperCase();
-    const m = colorStr.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/i);
-    if (!m) return null;
-    return "#" + [m[1], m[2], m[3]].map(v => Number(v).toString(16).padStart(2, "0")).join("").toUpperCase();
-  }
-
   async function loadExistingCard(folder) {
     setStatus(`Loading "${folder}"...`, "status-info", "homeStatus");
     try {
@@ -1057,6 +1186,13 @@
       const lImg = document.getElementById("prevLogo");
       pImg.src = photoSrc; pImg.style.display = photoSrc ? "block" : "none";
       lImg.src = logoSrc; lImg.style.display = logoSrc ? "block" : "none";
+
+      document.getElementById("photoFileName").textContent = photoSrc
+        ? (photoSrc.startsWith("data:") ? "Current embedded photo" : photoSrc.split("/").pop())
+        : "No file selected";
+      document.getElementById("logoFileName").textContent = logoSrc
+        ? (logoSrc.startsWith("data:") ? "Current embedded logo" : logoSrc.split("/").pop())
+        : "No file selected";
 
       isEditMode = true;
       els.slug.value = folder;
@@ -1114,21 +1250,22 @@
     input.addEventListener("change", () => flushPendingUpdate());
   });
 
-  function handleFile(inputId, cb) {
+  function handleFile(inputId, labelId, cb) {
     document.getElementById(inputId).addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      document.getElementById(labelId).textContent = file.name;
       const reader = new FileReader();
       reader.onload = (ev) => cb(ev.target.result);
       reader.readAsDataURL(file);
     });
   }
-  handleFile("inPhoto", (url) => {
+  handleFile("inPhoto", "photoFileName", (url) => {
     photoDataUrl = url;
     const pImg = document.getElementById("prevPhoto");
     pImg.src = url; pImg.style.display = "block";
   });
-  handleFile("inLogo", (url) => {
+  handleFile("inLogo", "logoFileName", (url) => {
     logoDataUrl = url;
     const lImg = document.getElementById("prevLogo");
     lImg.src = url; lImg.style.display = "block";
